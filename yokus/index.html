@@ -2183,6 +2183,7 @@ function startGame() {
   Sound.init();
   if (document.activeElement) document.activeElement.blur();
   resetGame('play');
+  track('yokus-oyun-basladi-' + G.mode);
   $('timeBox').classList.toggle('hidden', G.mode !== 'ferry');
   $('progress').classList.toggle('hidden', G.mode !== 'ferry');
   show(false, false, false, true);
@@ -2945,7 +2946,7 @@ function showBook() {
 /* tur sonu: skoru kaydet, sırayı ve yeni damgayı göster */
 function finishRun(total) {
   lastScore = total;
-  if (G.over === 'win') { G.spare = G.time; collectStamp('Vapur'); }
+  if (G.over === 'win') { G.spare = G.time; collectStamp('Vapur'); track('yokus-vapura-yetisti'); }
   G.score = total; checkMissions(); $('toast').classList.remove('on'); toastTimer = 0;
   const { row, rank } = saveLocal(G.mode, total, G.sledKey), lines = [];
   if (rank) lines.push('Bu cihazda ' + rank + '. sıradasın.');
@@ -2982,6 +2983,17 @@ $('boardTabs').addEventListener('click', e => { const b = e.target.closest('butt
 for (const b of document.querySelectorAll('.sheetClose')) b.onclick = () => { closeSheets(); refreshPlayer(); };
 refreshPlayer();
 if (Net.enabled) Net.load().catch(() => {});
+
+/* ---- ziyaret sayacı (GoatCounter, çerezsiz): yalnız yayındaki sitede ---- */
+if (location.hostname === 'mhsnlsy.github.io') {
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://muhsin.goatcounter.com/count';
+  document.head.appendChild(s);
+}
+function track(name) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); }
+  catch (e) { /* sayaç oyunu bozmasın */ }
+}
 
 resize();
 resetGame('menu');
