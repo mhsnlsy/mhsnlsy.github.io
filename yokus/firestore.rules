@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /{board}/{uid} {
+      allow read: if board in ['lb_ferry', 'lb_endless'];
+      allow create, update: if board in ['lb_ferry', 'lb_endless']
+        && request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'score', 'sled', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 16
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 500000
+        && request.resource.data.sled in ['tray', 'basin', 'bag']
+        && request.resource.data.at == request.time
+        && (resource == null || request.resource.data.score >= resource.data.score);
+    }
+  }
+}

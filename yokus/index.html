@@ -2806,8 +2806,13 @@ function loop(now) {
   frame(dt);
 }
 /* ================= SKOR TABLOSU VE GİRİŞ ================= */
-/* Çevrimiçi sıralama için Firebase web ayarı buraya yazılır. null iken skorlar yalnız bu cihazda tutulur. */
-const FIREBASE_CONFIG = null;
+/* Firebase web ayarı (herkese açık kimlikler; erişimi Firestore güvenlik kuralları sınırlar). null yapılırsa skorlar yalnız cihazda kalır. */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDbF8kNuHfMadIU2THnsrAcxu0wfZ84gtQ',
+  authDomain: 'yokus-istanbul.firebaseapp.com',
+  projectId: 'yokus-istanbul',
+  appId: '1:1020649446543:web:d4a26abe2e79aec33f24fa'
+};
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const Net = {
   enabled: !!FIREBASE_CONFIG, user: null, db: null, auth: null, loading: null,
