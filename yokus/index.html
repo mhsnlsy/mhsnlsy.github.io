@@ -54,6 +54,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <div class="bar hidden" id="shield"><i></i></div>
   <div id="shieldTxt" class="hidden">🫖 Sıcak Kalkan</div>
   <div id="district"></div>
+  <div id="combo" class="hidden"></div>
 </div>
 <div id="toast" role="status"></div>
 
@@ -133,9 +134,13 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-family:inh
   <div class="card">
     <h1>Yokuş Aşağı <em>İstanbul</em></h1>
     <p class="sub">Kar bastırdı. Tünel'den sal kendini, Galata'nın yanından Karaköy İskelesi'ne in.</p>
+    <div class="who"><button id="btnName"></button><button id="btnBoard">🏆 Skor Tablosu</button><button id="btnBook"></button></div>
+    <button class="google" id="btnGoogle"><i>G</i><span></span></button>
+    <p class="note" id="menuNote" role="status"></p>
     <div class="loot">
       <div><span>🫖</span><p><b>Çay: Sıcak Kalkan</b>5 sn hızlanırsın, kedi ve taksilerin içinden geçersin, tuz etkilemez.</p></div>
-      <div><span>🥯</span><p><b>Simit: +250 puan</b>Yalnızca skorunu artırır.</p></div>
+      <div class="wide"><span>🧿</span><p><b>Nazar Boncuğu: 1 can · Havada tekrar zıpla: takla</b>Simit, takla ve kıl payı geçişler art arda gelince puan ×5'e kadar katlanır.</p></div>
+      <div><span>🥯</span><p><b>Simit: kombo puanı</b>Art arda topladıkça değeri büyür.</p></div>
     </div>
     <h2>Kızak Seçimi</h2>
     <div class="grid g3" id="sledOpts">
@@ -151,6 +156,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-family:inh
       <button class="opt" data-mode="ferry" aria-pressed="true"><span class="ic">⛴️</span><b>Vapura Yetişme</b><small>Tünel → Karaköy, 60 saniye</small><small id="bestFerry"></small></button>
       <button class="opt" data-mode="endless" aria-pressed="false"><span class="ic">♾️</span><b>Sonsuz Yokuş</b><small>Giderek hızlanır, rekor kır</small><small id="bestEndless"></small></button>
     </div>
+    <div class="quests" id="quests"></div>
     <button class="go" id="btnStart">Kaymaya Başla</button>
     <p class="help"><span class="kb"><kbd>←</kbd> <kbd>→</kbd> veya <kbd>A</kbd> <kbd>D</kbd> yön · <kbd>Boşluk</kbd> zıpla · <kbd>P</kbd> duraklat</span><span class="tc">Sağ alttaki joystick ile yön ver · ekranın başka yerine dokunup zıpla</span><br>
     🐈 Kedinin üstünden atla · 🚕 Taksiden kaç · Siyah asfalt yavaşlatır · Buz kaydırır</p>
@@ -169,7 +175,10 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-family:inh
   <div class="card small">
     <h3 id="endTitle"></h3>
     <p class="sub" id="endText"></p>
+    <p class="rank" id="endRank"></p>
     <div class="rows" id="endRows"></div>
+    <div class="stampCard hidden" id="endStamp"></div>
+    <div class="pair"><button class="alt" id="btnShare">Skorunu paylaş</button><button class="alt" id="btnBoard2">🏆 Skor Tablosu</button></div>
     <button class="go" id="btnAgain">Tekrar Oyna</button>
     <button class="alt" id="btnMenu">Menüye Dön</button>
   </div>
@@ -189,6 +198,73 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-family:inh
   </div>
 </div>
 
+<style>
+.who{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.who #btnName{grid-column:1/-1}
+.who button,.pair button,.tabs button,.sheetClose{border:2px solid var(--line);border-radius:12px;padding:9px 6px;font-weight:700;font-size:13px;background:rgba(255,255,255,.05);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.google{margin-top:6px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#1f2430;border-radius:12px;padding:9px;font-weight:700;font-size:13px}
+.google i{font:900 17px Arial,sans-serif;font-style:normal;color:#4285f4}
+.note{font-size:12px;color:var(--gold);margin-top:6px}.note:empty{display:none}
+.loot .wide{grid-column:1/-1;order:2}
+.quests{margin-top:12px;text-align:left;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 12px}
+.quests b{font-size:13px;color:var(--gold)}
+.quests p{font-size:12.5px;margin-top:4px}.quests p::before{content:"◻ ";color:var(--mute)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair .alt{font-size:13px}
+.rank{margin-top:10px;color:var(--gold);font-weight:700;font-size:14px}.rank:empty{display:none}
+.stampCard{margin-top:10px;text-align:left;border:1px dashed rgba(255,200,90,.6);border-radius:12px;padding:9px 11px}
+.stampCard b,.book b{font-size:13px}.stampCard p,.book p{font-size:12.5px;color:var(--mute);line-height:1.45;margin-top:3px}
+.sheet{z-index:12;background:rgba(8,12,30,.95)}
+.sheet input{width:100%;margin-top:14px;padding:12px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:700 18px system-ui,sans-serif;text-align:center;-webkit-user-select:text;user-select:text;touch-action:auto}
+.sheet input:focus{outline:none;border-color:var(--gold)}
+.err{color:#ff9a9a;font-size:12px;margin-top:6px;min-height:1px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tabs button[aria-pressed="true"]{border-color:var(--gold);background:rgba(255,200,90,.14)}
+#boardList{list-style:none;margin:10px 0 0;padding:0;max-height:46vh;overflow-y:auto;touch-action:pan-y}
+#boardList li{display:grid;grid-template-columns:26px 1fr 24px auto;gap:6px;align-items:center;padding:8px;border-radius:10px;text-align:left}
+#boardList li:nth-child(odd){background:rgba(255,255,255,.05)}
+#boardList li.me{background:rgba(255,200,90,.18)}
+#boardList li.empty{display:block;text-align:center;color:var(--mute)}
+#boardList i{font-style:normal;color:var(--gold);font-weight:800}
+#boardList span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#boardList em{font-style:normal}
+#boardList b{font-variant-numeric:tabular-nums}
+.book{display:grid;gap:8px;margin-top:12px;text-align:left}
+.book div{border:1px solid var(--line);border-radius:12px;padding:9px 11px;opacity:.6}
+.book div.got{opacity:1;border-color:rgba(255,200,90,.6);background:rgba(255,200,90,.08)}
+.sheetClose{width:100%;margin-top:12px}
+#combo{position:absolute;right:12px;top:calc(78px + env(safe-area-inset-top));padding:4px 12px;border-radius:999px;background:rgba(14,22,50,.75);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:13px;pointer-events:none}
+#combo.hidden{display:none}
+</style>
+<div class="overlay sheet hidden" id="nameBox">
+  <div class="card small">
+    <h3>Adın ne, kızakçı?</h3>
+    <p class="sub">Skor tablosunda bu isimle görünürsün.</p>
+    <input id="nameInput" maxlength="16" autocomplete="nickname" placeholder="Takma adın" aria-label="Takma ad">
+    <p class="err" id="nameErr" role="alert"></p>
+    <button class="go" id="nameSave">Kaydet</button>
+    <button class="google" id="btnGoogle2"><i>G</i><span></span></button>
+    <p class="note" id="nameNote" role="status"></p>
+    <button class="sheetClose" id="nameSkip">Vazgeç</button>
+  </div>
+</div>
+<div class="overlay sheet hidden" id="boardBox">
+  <div class="card small">
+    <h3>Skor Tablosu</h3>
+    <div class="tabs" id="boardTabs"><button data-mode="ferry">⛴️ Vapur</button><button data-mode="endless">♾️ Sonsuz</button></div>
+    <ol id="boardList"></ol>
+    <p class="sub" id="boardSrc"></p>
+    <button class="sheetClose">Kapat</button>
+  </div>
+</div>
+<div class="overlay sheet hidden" id="bookBox">
+  <div class="card small">
+    <h3>Rehber Defteri</h3>
+    <p class="sub">Geçtiğin her durak deftere bir damga ve bir bilgi ekler.</p>
+    <div class="book" id="bookList"></div>
+    <button class="sheetClose">Kapat</button>
+  </div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
@@ -1740,6 +1816,7 @@ function acquire(key) {
   else if (key.startsWith('salt')) m = makePatch('salt');
   else if (key.startsWith('ice')) m = makePatch('ice');
   else if (key === 'tea') m = makeTea();
+  else if (key === 'nazar') m = makeNazar();
   else {
     m = new THREE.Group(); const spin = simitProto.clone(), glow = glowSprite(0xffc14a, 1.9, 0.16), label = simitLabel.clone(); label.position.y = 1.05;
     m.add(glow, spin, label); m.userData.spin = spin;
@@ -1837,6 +1914,133 @@ document.body.classList.toggle('touch', touchMode);
 const G = { state: 'menu', entities: [] };
 const slopeY = s => TERR[G.mode].y(s);
 const gradeAt = s => TERR[G.mode].g(s);
+/* ================= OYUNCU, GÖREVLER, REHBER DEFTERİ ================= */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('yokus_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('yokus_' + k, JSON.stringify(v)); } catch (e) { /* depolama kapalı olabilir */ } }
+};
+const PUBLIC_URL = 'https://mhsnlsy.github.io/yokus/';
+const cleanName = v => String(v || '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+const playerName = () => cleanName(LS.get('name', ''));
+
+/* ---- görevler ve unvan ---- */
+const MISSIONS = [
+  { id: 'simit', text: 'Bir turda 8 simit topla', stat: 'simits', goal: 8 },
+  { id: 'jump', text: 'Bir turda 3 engelin üstünden atla', stat: 'jumped', goal: 3 },
+  { id: 'near', text: 'Bir turda 3 kez kıl payı kurtul', stat: 'near', goal: 3 },
+  { id: 'trick', text: 'Bir turda havada 2 takla at', stat: 'tricks', goal: 2 },
+  { id: 'combo', text: '×4 kombo yap', stat: 'maxCombo', goal: 4 },
+  { id: 'tea', text: 'Bir turda 2 çay iç', stat: 'teas', goal: 2 },
+  { id: 'win', text: 'Vapura yetiş', stat: 'wins', goal: 1 },
+  { id: 'early', text: 'Vapura 12 saniye kala yetiş', stat: 'spare', goal: 12 },
+  { id: 'far', text: 'Sonsuz Yokuş\'ta 2000 m git', stat: 'endlessDist', goal: 2000 },
+  { id: 'score', text: 'Bir turda 8000 puan yap', stat: 'score', goal: 8000 },
+  { id: 'nazar', text: 'Nazar boncuğuyla bir kazadan kurtul', stat: 'saved', goal: 1 }
+];
+const RANKS = [[0, 'Acemi Kızakçı'], [3, 'Mahalle Kızakçısı'], [7, 'Yokuş Ustası'], [12, 'Galata Şampiyonu'], [20, 'İstanbul Efsanesi']];
+const quest = LS.get('quest', { active: ['simit', 'jump', 'win'], done: 0, next: 0 });
+quest.active = quest.active.filter(id => MISSIONS.some(m => m.id === id));
+while (quest.active.length < 3) quest.active.push(MISSIONS.find(m => !quest.active.includes(m.id)).id);
+const rankName = () => RANKS.reduce((n, [at, name]) => quest.done >= at ? name : n, RANKS[0][1]);
+const runStat = k => k === 'endlessDist' ? (G.mode === 'endless' ? G.s : 0) : k === 'wins' ? (G.over === 'win' ? 1 : 0) : G[k] || 0;
+function checkMissions() {
+  quest.active.forEach((id, i) => {
+    const m = MISSIONS.find(x => x.id === id);
+    if (runStat(m.stat) < m.goal) return;
+    quest.done++;
+    for (let n = 0; n < MISSIONS.length; n++) {
+      const cand = MISSIONS[(quest.next + n) % MISSIONS.length];
+      if (quest.active.includes(cand.id) || cand.id === id || runStat(cand.stat) >= cand.goal) continue;
+      quest.active[i] = cand.id; quest.next = (quest.next + n + 1) % MISSIONS.length; break;
+    }
+    G.doneNow.push(m.text); LS.set('quest', quest);
+    toast('Görev tamam: ' + m.text, 2); Sound.win();
+  });
+}
+
+/* ---- rehber defteri: geçtiğin her durak bir damga ---- */
+const STAMPS = [
+  { key: 'Tünel Meydanı', fact: '1875\'te açılan Tünel, Londra metrosundan sonra dünyanın en eski ikinci yeraltı hattıdır.' },
+  { key: 'Galip Dede Caddesi', fact: 'Caddenin başındaki Galata Mevlevihanesi 1491\'de kuruldu; İstanbul\'un ilk mevlevihanesidir.' },
+  { key: 'Galata Kulesi', fact: 'Cenevizliler kuleyi 1348\'de yaptırdı ve ona İsa Kulesi (Christea Turris) dedi.' },
+  { key: 'Yüksek Kaldırım', fact: 'Eskiden basamaklı olan bu dik yokuş, Galata ile Pera arasındaki en işlek yollardandı.' },
+  { key: 'Kamondo Merdivenleri', fact: 'Banker Kamondo ailesi 1870\'lerde yaptırdı; kıvrımlı kollar Bankalar Caddesi\'ne iner.' },
+  { key: 'Bankalar Caddesi', fact: 'Mimar Vallaury\'nin Osmanlı Bankası binası 1892\'de açıldı; bugün SALT Galata\'dır.' },
+  { key: 'Karaköy', fact: 'Karaköy\'ü Eminönü\'ne bağlayan bugünkü Galata Köprüsü 1994\'te açıldı.' },
+  { key: 'Vapur', fact: 'Şehir Hatları\'nın kökeni, 1851\'de kurulan Şirket-i Hayriye\'ye uzanır.' }
+];
+const stamps = new Set(LS.get('stamps', []));
+function collectStamp(key) {
+  if (stamps.has(key) || !STAMPS.some(s => s.key === key)) return;
+  stamps.add(key); LS.set('stamps', [...stamps]); G.newStamps.push(key);
+}
+
+/* ---- kombo ---- */
+function bumpCombo() {
+  G.combo = G.comboT > 0 ? Math.min(5, G.combo + 1) : 1; G.comboT = 3.5;
+  G.maxCombo = Math.max(G.maxCombo, G.combo);
+  return G.combo;
+}
+function award(base, label) {
+  const k = bumpCombo(), pts = base * k;
+  G.bonus += pts; toast(label + ' +' + pts + (k > 1 ? '  ×' + k : ''), 1.1);
+  if (k > 1) Sound.tone(520 + k * 130, 700 + k * 160, 0.14, 'triangle', 0.14);
+}
+
+/* ---- tepeden uçuş yayı: simitler oyuncunun gerçekten geçeceği yola dizilir ---- */
+function predictFlight(from, v, lip) {
+  const terr = TERR[G.mode], dt = 1 / 120;
+  let s = from, ay = 0, vy = 0, h = 0, path = [];
+  for (let i = 0; i < 1400; i++) { // playStep'teki dikey fiziğin aynısı
+    const y0 = terr.y(s), along = -terr.g(s) * v;
+    s += v * dt;
+    const y1 = terr.y(s);
+    if (h > 0) {
+      vy -= 28 * dt; ay += vy * dt; h = ay - y1;
+      if (h <= 0) { if (path.length > 30) break; h = 0; path = []; } else path.push([s, h]);
+    } else {
+      const fly = y0 + (along - 28 * dt) * dt;
+      if (fly - y1 > 0.0004) { ay = fly; vy = along - 28 * dt; h = fly - y1; path.push([s, h]); }
+      else if (s > lip + 30) break;
+    }
+  }
+  return path;
+}
+function placeArc(arc) {
+  const path = predictFlight(Math.max(G.s, arc.lip - 30), Math.max(12, G.v), arc.lip);
+  for (const e of G.entities) if (e.arc === arc && !e.done) {
+    if (path.length > 6) { const p = path[Math.round(e.frac * (path.length - 1))]; e.s = p[0]; e.alt = p[1]; }
+    else { e.s = arc.lip + 6 + e.frac * 14; e.alt = 0; }
+    e.mesh.position.z = -e.s;
+  }
+}
+let arcTick = 0;
+function updateArcs(dt) {
+  const near = G.h > 0.4;
+  if (++arcTick % 6 === 0 && G.h <= 0) {
+    const arcs = new Set(G.entities.filter(e => e.arc && !e.done && G.s < e.arc.lip).map(e => e.arc));
+    arcs.forEach(placeArc);
+  }
+  if (near) for (const e of G.entities) { // havadayken yakındaki yay simitleri oyuncuya doğru süzülür
+    if (!e.arc || e.done) continue;
+    const ds = e.s - G.s;
+    if (ds > -1 && ds < Math.max(7, G.v * 0.32) && Math.abs(e.x - G.x) < 2.6) {
+      const k = Math.min(1, G.v * dt / Math.max(0.3, ds - 0.6)); // simite varana dek yüksekliği tam yakalar
+      e.x += (G.x - e.x) * k; e.alt += (G.h - e.alt) * k; e.mesh.position.x = e.x;
+    }
+  }
+}
+
+/* ---- nazar boncuğu ---- */
+function makeNazar() {
+  const g = new THREE.Group(), spin = new THREE.Group();
+  [[0.46, 0.1, 0x1238b0], [0.32, 0.13, 0xf4f8ff], [0.23, 0.16, 0x58b4ff], [0.11, 0.19, 0x0a0d1a]].forEach(([r, t, c]) =>
+    spin.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, t, 36).rotateX(Math.PI / 2), new THREE.MeshPhongMaterial({ color: c, emissive: c, emissiveIntensity: 0.45, shininess: 140, specular: 0xffffff }))));
+  const glow = glowSprite(0x4a8cff, 2.4, 0.5), label = labelSprite('NAZAR: 1 CAN', '#8cc4ff'); label.position.y = 1.0;
+  g.add(glow, spin, label); g.userData.spin = spin;
+  return g;
+}
+
 
 function resetGame(state) {
   for (const e of G.entities) release(e.mesh);
@@ -1845,7 +2049,7 @@ function resetGame(state) {
     state, mode: state === 'menu' ? 'endless' : choice.mode, sled, sledKey: choice.sled,
     s: 0, x: 0, vx: 0, v: state === 'menu' ? 9 : 13, h: 0, vy: 0, ay: 0, air: 0, impact: 0, jumpBuf: 0,
     time: TIME_LIMIT, elapsed: 0, bonus: 0, score: 0, shield: 0, onSalt: false, onIce: false,
-    teas: 0, simits: 0, jumped: 0, top: 0, entities: [], nextRow: 55, safeX: 0, lastTea: -60,
+    teas: 0, simits: 0, jumped: 0, top: 0, combo: 0, comboT: 0, maxCombo: 0, near: 0, tricks: 0, saved: 0, nazar: false, grace: 0, spin: 0, lastNazar: -150, spare: 0, doneNow: [], newStamps: [], entities: [], nextRow: 55, safeX: 0, lastTea: -60,
     stateT: 0, horn: 0, depart: 0, shake: 0, over: null, paused: false
   });
   pier.visible = G.mode === 'ferry';
@@ -1888,8 +2092,9 @@ function spawnRow() {
   const rs = G.mode === 'ferry' ? s : routeS(s), crest = CRESTS.find(c => rs > c - 4 && rs < c + 36);
   if (crest !== undefined) {
     const base = s + crest - rs;
-    [2.7, 2.4, 1.4].forEach((alt, k) => { addPickup('simit', G.safeX, base + 13 + k * 4.5).alt = alt; });
-    G.nextRow = base + 40;
+    const arc = { lip: base };
+    [0.14, 0.31, 0.48, 0.65, 0.82].forEach(frac => { const e = addPickup('simit', G.safeX, base + 6 + frac * 14); e.arc = arc; e.frac = frac; });
+    G.nextRow = base + 48;
     return;
   }
   const gap = G.mode === 'ferry' ? 0.95 : Math.max(0.72, 1.08 - s / 7000);
@@ -1926,7 +2131,8 @@ function spawnRow() {
     if (x !== null && !(prev && prev.s >= s - 1 && Math.abs(prev.x - x) < prev.hx + 0.8)) addCat(x, s + 1.5);
   }
   const mid = s + spacing * 0.5;
-  if (mid - G.lastTea > 320 || (mid - G.lastTea > 170 && Math.random() < 0.45)) { addPickup('tea', G.safeX, mid); G.lastTea = mid; }
+  if (!G.nazar && mid - G.lastNazar > 420 && Math.random() < 0.5) { addPickup('nazar', G.safeX, mid); G.lastNazar = mid; }
+  else if (mid - G.lastTea > 320 || (mid - G.lastTea > 170 && Math.random() < 0.45)) { addPickup('tea', G.safeX, mid); G.lastTea = mid; }
   else if (Math.random() < 0.38) {
     const x = clamp(G.safeX + rand(-1.8, 1.8), -4.3, 4.3);
     addPickup('simit', x, mid);
@@ -1943,6 +2149,9 @@ function setText(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).text
 function updateHud() {
   const place = districtAt(G.mode === 'ferry' ? G.s : routeS(G.s));
   if (hudCache.district !== place) { setText('district', place); const d = $('district'); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
+  if (G.state === 'play') collectStamp(place);
+  const chip = (G.comboT > 0 && G.combo > 1 ? '×' + G.combo + ' KOMBO' : '') + (G.nazar ? ' 🧿' : '');
+  setText('combo', chip); $('combo').classList.toggle('hidden', !chip);
   setText('hDist', Math.floor(Math.min(G.s, G.mode === 'ferry' ? FINISH : 1e9)) + ' m');
   setText('hScore', String(G.score));
   setText('hSpeed', String(Math.round(G.v * 3.6)));
@@ -1984,6 +2193,7 @@ function startGame() {
 }
 function toMenu() {
   if (document.activeElement) document.activeElement.blur();
+  refreshPlayer();
   resetGame('menu'); Sound.silence(); refreshBest(); toastTimer = 0; $('toast').classList.remove('on');
   show(true, false, false, false);
 }
@@ -2007,6 +2217,7 @@ function showEnd() {
     ['Simit · Çay', G.simits + ' · ' + G.teas], ['En iyi skor', Math.max(best, total)]
   ];
   $('endRows').innerHTML = rows.map(r => `<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
+  finishRun(total);
   show(false, true, false, false);
   // zıplamak için dokunurken yanlışlıkla düğmeye basılmasın
   $('end').style.pointerEvents = 'none';
@@ -2048,6 +2259,7 @@ function playStep(dt) {
   G.elapsed += dt;
   if (G.mode === 'ferry') G.time -= dt;
   G.shield = Math.max(0, G.shield - dt);
+  G.grace = Math.max(0, G.grace - dt); G.comboT = Math.max(0, G.comboT - dt);
 
   let salt = false, ice = false;
   if (grounded) for (const e of G.entities) {
@@ -2077,6 +2289,11 @@ function playStep(dt) {
   // dikey hareket: zıplama ya da tepeden fırlama
   const terr = TERR[G.mode], y0 = terr.y(G.s), along = -g * G.v;
   G.jumpBuf -= dt;
+  if (G.jumpBuf > 0 && G.h > 0.5 && G.spin === 0) { // havada ikinci dokunuş: takla (inişe yetişecek süre varsa)
+    const up = G.vy + g * G.v, left = (up + Math.sqrt(up * up + 56 * G.h)) / 28;
+    if (left > 0.36) { G.spin = 0.001; G.jumpBuf = 0; Sound.tone(420, 900, 0.3, 'sine', 0.12); }
+  }
+  if (G.spin > 0) { G.spin += dt / 0.5; if (G.spin >= 1) { G.spin = 0; G.tricks++; award(150, 'Takla!'); } }
   if (G.jumpBuf > 0 && G.h <= 0) { G.ay = y0; G.vy = along + S.jump; G.h = 0.001; G.jumpBuf = 0; Sound.jump(); puff(14); }
   G.s += G.v * dt;
   const y1 = terr.y(G.s);
@@ -2087,12 +2304,18 @@ function playStep(dt) {
       if (G.air > 0.22) { Sound.land(); puff(22 + Math.min(30, G.impact * 2 | 0)); }
       if (G.air > 0.62) { G.bonus += 100; toast('Uçtun! +100', 1); }
       G.air = 0;
+      if (G.spin > 0) {
+        if (G.spin > 0.82) { G.tricks++; award(150, 'Takla!'); }
+        else { G.v *= 0.6; G.combo = 0; G.comboT = 0; G.shake = 0.5; toast('Dengeni kaybettin!', 1.1); }
+        G.spin = 0;
+      }
     }
   } else {
     const fly = y0 + (along - 28 * dt) * dt;
     if (fly - y1 > 0.0004) { G.ay = fly; G.vy = along - 28 * dt; G.h = fly - y1; G.air = 0; }
   }
 
+  updateArcs(dt);
   const limit = G.mode === 'ferry' ? FINISH - 55 : Infinity;
   while (G.nextRow < G.s + 190 && G.nextRow < limit) spawnRow();
 
@@ -2101,17 +2324,26 @@ function playStep(dt) {
     if (e.s + e.hz < G.s - 9) { release(e.mesh); G.entities.splice(i, 1); continue; }
     if (e.type === 'salt' || e.type === 'ice' || e.done) continue;
     const dx = Math.abs(G.x - e.x), ds = Math.abs(G.s - e.s);
-    if (e.type === 'tea' || e.type === 'simit') {
+    if (e.type === 'tea' || e.type === 'simit' || e.type === 'nazar') {
       if (dx < 1.05 && ds < 1.0 && Math.abs(G.h - e.alt) < 1.7) {
         e.done = true; e.mesh.visible = false;
         if (e.type === 'tea') { G.shield = 5; G.teas++; G.bonus += 50; Sound.tea(); toast('Sıcak Kalkan! 5 sn: kedi, taksi, tuz engel değil', 2); }
-        else { G.simits++; G.bonus += 250; Sound.simit(); toast('Sıcak simit! +250 puan', 1.3); }
+        else if (e.type === 'nazar') { G.nazar = true; Sound.tea(); toast('Nazar boncuğu: bir kazadan korur', 1.8); }
+        else { G.simits++; Sound.simit(); award(100, 'Simit'); }
         for (let k = 0; k < 18; k++) sparks.emit(e.x, slopeY(e.s) + 0.9 + e.alt, -e.s, rand(-3, 3), rand(-1, 4), rand(-3, 3) - G.v * 0.7, 0.5, rand(.12, .25), e.type === 'tea' ? 0xff9a3c : 0xffd45a, 0);
       }
       continue;
     }
+    if (ds < e.hz + 0.45) e.minDx = Math.min(e.minDx === undefined ? 99 : e.minDx, dx);
     if (dx < e.hx + 0.4 && ds < e.hz + 0.45) {
       if (G.h < e.h) {
+        if (G.shield <= 0 && G.grace > 0) { e.done = true; continue; }
+        if (G.shield <= 0 && G.nazar) {
+          G.nazar = false; G.saved++; G.grace = 1.2; G.shake = 0.6; e.done = true; e.mesh.visible = false;
+          for (let k = 0; k < 30; k++) sparks.emit(G.x + rand(-.5, .5), slopeY(G.s) + rand(.4, 1.6), -G.s, rand(-4, 4), rand(0, 5), -G.v * rand(.5, .9), 0.6, rand(.14, .3), 0x4aa8ff, 6);
+          Sound.tone(1300, 500, 0.3, 'triangle', 0.16); toast('Nazar boncuğu çatladı, ucuz atlattın!', 1.6);
+          continue;
+        }
         if (G.shield <= 0) return crash(e);
         e.done = true; // kalkan engelin içindeyken bitse de çarpma sayılmaz
         for (let k = 0; k < 14; k++) sparks.emit(e.x + rand(-.3, .3), slopeY(e.s) + rand(.2, .9), -e.s, rand(-2.5, 2.5), rand(.5, 3), -G.v * rand(.5, .8), 0.45, rand(.14, .26), 0xff9a3c, 0);
@@ -2121,12 +2353,15 @@ function playStep(dt) {
       e.over = true;
     }
     if (e.over && G.s > e.s + e.hz + 0.5) {
-      e.done = true; const pts = e.type === 'cat' ? 100 : 300; G.bonus += pts; G.jumped++;
-      toast((e.type === 'cat' ? 'Kedinin üstünden! +' : 'Taksinin üstünden! +') + pts, 1.1);
+      e.done = true; G.jumped++;
+      award(e.type === 'cat' ? 100 : 300, e.type === 'cat' ? 'Kedinin üstünden!' : 'Taksinin üstünden!');
+    } else if (!e.over && G.s > e.s + e.hz + 0.45 && e.minDx < e.hx + 1.0) { // çarpmadan dibinden geçtin
+      e.done = true; G.near++; award(50, 'Kıl payı!');
     }
   }
 
   G.score = Math.floor(Math.min(G.s, G.mode === 'ferry' ? FINISH : 1e9)) + G.bonus;
+  checkMissions();
 
   if (G.mode === 'ferry') {
     const rem = FINISH - G.s;
@@ -2243,6 +2478,7 @@ function visuals(dt) {
     body.rotation.set(Math.sin(k * Math.PI) * 0.6, smooth(k) * 1.1, smooth(k) * (Math.PI * 2 + 0.55));
     body.position.y = Math.sin(k * Math.PI) * 1.7 + smooth(k) * 0.25;
   }
+  if (G.spin > 0 && G.state === 'play') body.rotation.y += smooth(Math.min(1, G.spin)) * Math.PI * 2;
   const air = !grounded || flying;
   cam.crouch += ((air ? 0 : rush) - cam.crouch) * Math.min(1, dt * 4);
   torso.rotation.set(-0.12 + cam.crouch * -0.14 + (air ? 0.12 : 0) + cam.dip * -0.25, -slip * 0.2, -cam.steer * 0.24);
@@ -2288,7 +2524,7 @@ function visuals(dt) {
   // nesne animasyonları
   for (const e of G.entities) {
     const m = e.mesh;
-    if (e.type === 'tea' || e.type === 'simit') { m.position.y = slopeY(e.s) + e.alt + (e.type === 'tea' ? 0.45 : 0.9) + Math.sin(clock * 3 + e.phase) * 0.14; m.userData.spin.rotation.y = clock * 2.4 + e.phase; m.children[m.children.length - 1].visible = e.s - s > 8; }
+    if (e.type === 'tea' || e.type === 'simit' || e.type === 'nazar') { m.position.y = slopeY(e.s) + e.alt + (e.type === 'tea' ? 0.45 : 0.9) + Math.sin(clock * 3 + e.phase) * 0.14; m.userData.spin.rotation.y = clock * 2.4 + e.phase; m.children[m.children.length - 1].visible = e.s - s > 8; }
     else if (e.type === 'cat') {
       if (G.state === 'crash' && G.hit === e) { const t = G.stateT; m.position.set(e.x + (e.x >= G.x ? 1 : -1) * t * 4, slopeY(e.s) + Math.max(0, Math.sin(Math.min(t, 1) * Math.PI)) * 1.9, -e.s - t * 3); }
       const tail = m.getObjectByName('tail'); if (tail) tail.rotation.z = Math.sin(clock * 3 + e.phase) * 0.45;
@@ -2400,6 +2636,7 @@ addEventListener('pointerdown', e => {
 function pressJump() { if (G.state === 'play' && !G.paused) G.jumpBuf = 0.14; }
 addEventListener('keydown', e => {
   const k = e.code;
+  if (sheetOpen()) { if (k === 'Escape') closeSheets(); return; } // isim yazarken oyun tuşları devre dışı
   if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k) && !(G.state === 'menu' && k === 'ArrowDown')) e.preventDefault();
   if (k === 'ArrowLeft' || k === 'KeyA') input.left = true;
   else if (k === 'ArrowRight' || k === 'KeyD') input.right = true;
@@ -2568,6 +2805,179 @@ function loop(now) {
   watchPerf(Math.min(raw, 0.25));
   frame(dt);
 }
+/* ================= SKOR TABLOSU VE GİRİŞ ================= */
+/* Çevrimiçi sıralama için Firebase web ayarı buraya yazılır. null iken skorlar yalnız bu cihazda tutulur. */
+const FIREBASE_CONFIG = null;
+const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+const Net = {
+  enabled: !!FIREBASE_CONFIG, user: null, db: null, auth: null, loading: null,
+  load() {
+    if (!this.enabled) return Promise.reject(new Error('kapalı'));
+    if (this.loading) return this.loading;
+    const script = src => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('yüklenemedi')); document.head.appendChild(s); });
+    this.loading = script(SDK + 'firebase-app-compat.js')
+      .then(() => Promise.all([script(SDK + 'firebase-auth-compat.js'), script(SDK + 'firebase-firestore-compat.js')]))
+      .then(() => {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        this.auth = firebase.auth(); this.db = firebase.firestore();
+        return new Promise(done => this.auth.onAuthStateChanged(u => { this.user = u; refreshPlayer(); done(); }));
+      })
+      .catch(e => { this.loading = null; throw e; });
+    return this.loading;
+  },
+  get google() { return !!this.user && !this.user.isAnonymous; },
+  async signInGoogle() {
+    await this.load();
+    const provider = new firebase.auth.GoogleAuthProvider(), cur = this.auth.currentUser;
+    let res;
+    if (cur && cur.isAnonymous) {
+      try { res = await cur.linkWithPopup(provider); } // adsız skorlar Google hesabına taşınır
+      catch (e) { if (e.code !== 'auth/credential-already-in-use') throw e; res = await this.auth.signInWithCredential(e.credential); }
+    } else res = await this.auth.signInWithPopup(provider);
+    this.user = res.user;
+    const info = res.user.providerData.find(p => p.displayName);
+    if (!playerName() && info) LS.set('name', cleanName(info.displayName.split(' ')[0]));
+    for (const mode of ['ferry', 'endless']) { const b = LS.get('board_' + mode, []).find(r => r.me); if (b) await this.submit(mode, b); }
+    refreshPlayer();
+  },
+  async signOut() { await this.load(); await this.auth.signOut(); this.user = null; refreshPlayer(); },
+  /* kişi başına tek kayıt: yalnız daha yüksek skor ya da yeni isim yazılır */
+  async submit(mode, row) {
+    await this.load();
+    if (!this.auth.currentUser) this.user = (await this.auth.signInAnonymously()).user;
+    const ref = this.db.collection('lb_' + mode).doc(this.auth.currentUser.uid), old = await ref.get(), prev = old.exists ? old.data() : null;
+    const better = !prev || row.score > prev.score;
+    if (!better && prev.name === row.name) return;
+    await ref.set({ name: row.name, score: better ? row.score : prev.score, sled: better ? row.sled : prev.sled, at: firebase.firestore.FieldValue.serverTimestamp() });
+  },
+  async top(mode) {
+    await this.load();
+    const snap = await this.db.collection('lb_' + mode).orderBy('score', 'desc').limit(50).get(), me = this.auth.currentUser && this.auth.currentUser.uid;
+    return snap.docs.map(d => Object.assign(d.data(), { me: d.id === me }));
+  }
+};
+/* cihazdaki liste: en iyi 10 tur */
+function saveLocal(mode, score, sled) {
+  const name = playerName() || 'Adsız Kızakçı', list = LS.get('board_' + mode, []);
+  const row = { name, score, sled, me: true, id: Date.now() };
+  list.push(row); list.sort((a, b) => b.score - a.score); list.length = Math.min(list.length, 10);
+  LS.set('board_' + mode, list);
+  return { row, rank: list.indexOf(row) + 1 };
+}
+
+/* ================= MENÜ EKLERİ: isim, giriş, liste, defter, görevler, paylaşım ================= */
+const SLED_ICON = { tray: '🍳', basin: '🪣', bag: '🛍️' };
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const sheetOpen = () => !!document.querySelector('.sheet:not(.hidden)');
+const openSheet = id => { for (const s of document.querySelectorAll('.sheet')) s.classList.toggle('hidden', s.id !== id); if (document.activeElement) document.activeElement.blur(); };
+const closeSheets = () => openSheet(null);
+let afterName = null, boardMode = 'ferry', lastScore = 0;
+
+function refreshPlayer() {
+  const n = playerName();
+  $('btnName').textContent = '👤 ' + (n || 'İsmini kaydet');
+  $('btnBook').textContent = '📖 Defter ' + stamps.size + '/' + STAMPS.length;
+  const label = !Net.enabled ? 'Google ile giriş yap · yakında' : Net.google ? '✓ Google: ' + (Net.user.displayName || 'bağlı') + ' · çıkış' : 'Google ile giriş yap';
+  for (const id of ['btnGoogle', 'btnGoogle2']) $(id).querySelector('span').textContent = label;
+  const box = $('quests'); box.textContent = '';
+  box.appendChild(el('b', '🎯 Görevler · ' + rankName()));
+  for (const id of quest.active) box.appendChild(el('p', MISSIONS.find(m => m.id === id).text));
+}
+async function googleClick(noteId) {
+  const note = $(noteId); note.textContent = '';
+  if (!Net.enabled) { note.textContent = 'Çevrimiçi sıralama henüz açılmadı. Skorların şimdilik bu cihazda tutuluyor.'; return; }
+  try {
+    if (Net.google) await Net.signOut(); else await Net.signInGoogle();
+    $('nameInput').value = playerName();
+  } catch (e) {
+    if (e.code !== 'auth/popup-closed-by-user') note.textContent = 'Giriş yapılamadı. Sayfayı Chrome ya da Safari\'de açıp yeniden dene.';
+  }
+}
+function askName(then) {
+  afterName = then || null; $('nameInput').value = playerName(); $('nameNote').textContent = ''; $('nameErr').textContent = '';
+  $('nameSkip').textContent = then ? 'İsimsiz oyna' : 'Vazgeç';
+  openSheet('nameBox'); if (!touchMode) $('nameInput').focus();
+}
+function finishName() { closeSheets(); refreshPlayer(); const f = afterName; afterName = null; if (f) f(); }
+function saveName() {
+  const n = cleanName($('nameInput').value);
+  if (n.length < 2) { $('nameErr').textContent = 'En az 2 harf yaz.'; return; }
+  LS.set('name', n);
+  for (const mode of ['ferry', 'endless']) { // cihazdaki kendi satırların yeni adı alsın
+    const list = LS.get('board_' + mode, []); list.forEach(r => { if (r.me && r.name === 'Adsız Kızakçı') r.name = n; }); LS.set('board_' + mode, list);
+    const best = list.find(r => r.me); if (Net.enabled && best) Net.submit(mode, Object.assign({}, best, { name: n })).catch(() => {});
+  }
+  finishName();
+}
+function drawRows(rows) {
+  const list = $('boardList'); list.textContent = '';
+  if (!rows.length) { list.appendChild(el('li', 'Henüz skor yok. İlk sen ol.', 'empty')); return; }
+  rows.forEach((r, i) => {
+    const li = el('li', undefined, r.me ? 'me' : '');
+    li.append(el('i', String(i + 1)), el('span', cleanName(r.name)), el('em', SLED_ICON[r.sled] || ''), el('b', String(r.score | 0)));
+    list.appendChild(li);
+  });
+}
+async function showBoard(mode) {
+  boardMode = mode; openSheet('boardBox');
+  for (const b of $('boardTabs').children) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  drawRows(LS.get('board_' + mode, []));
+  $('boardSrc').textContent = 'Bu cihazdaki en iyi 10 tur';
+  if (!Net.enabled) return;
+  $('boardSrc').textContent = 'Herkesin listesi yükleniyor…';
+  try { const rows = await Net.top(mode); if (boardMode === mode) { drawRows(rows); $('boardSrc').textContent = 'Herkesin en iyileri (ilk 50)'; } }
+  catch (e) { $('boardSrc').textContent = 'Çevrimiçi listeye ulaşılamadı; bu cihazdaki skorlar gösteriliyor.'; }
+}
+function showBook() {
+  const box = $('bookList'); box.textContent = '';
+  for (const s of STAMPS) {
+    const got = stamps.has(s.key), d = el('div', undefined, got ? 'got' : '');
+    d.append(el('b', (got ? '📍 ' : '🔒 ') + s.key), el('p', got ? s.fact : 'Bu durağa ulaşınca açılır.'));
+    box.appendChild(d);
+  }
+  openSheet('bookBox');
+}
+/* tur sonu: skoru kaydet, sırayı ve yeni damgayı göster */
+function finishRun(total) {
+  lastScore = total;
+  if (G.over === 'win') { G.spare = G.time; collectStamp('Vapur'); }
+  G.score = total; checkMissions(); $('toast').classList.remove('on'); toastTimer = 0;
+  const { row, rank } = saveLocal(G.mode, total, G.sledKey), lines = [];
+  if (rank) lines.push('Bu cihazda ' + rank + '. sıradasın.');
+  if (G.doneNow.length) lines.push('🎯 ' + G.doneNow.length + ' görev tamam · ' + rankName());
+  $('endRank').textContent = lines.join(' ');
+  const key = G.newStamps[G.newStamps.length - 1], card = $('endStamp');
+  card.classList.toggle('hidden', !key);
+  if (key) { card.textContent = ''; card.append(el('b', '📖 Deftere yeni damga: ' + key), el('p', STAMPS.find(s => s.key === key).fact)); }
+  $('btnShare').textContent = 'Skorunu paylaş';
+  if (Net.enabled && total > 0) Net.submit(G.mode, row).then(() => Net.top(G.mode)).then(rows => {
+    const i = rows.findIndex(r => r.me);
+    if (i >= 0) $('endRank').textContent = 'Genel listede ' + (i + 1) + '. sıradasın. ' + lines.slice(1).join(' ');
+  }).catch(() => {});
+}
+async function shareScore() {
+  const text = 'Yokuş Aşağı İstanbul\'da ' + lastScore + ' puan yaptım. Geçebilir misin?';
+  try { if (navigator.share) { await navigator.share({ title: 'Yokuş Aşağı İstanbul', text, url: PUBLIC_URL }); return; } }
+  catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + PUBLIC_URL); $('btnShare').textContent = 'Kopyalandı, istediğin yere yapıştır'; }
+  catch (e) { $('btnShare').textContent = PUBLIC_URL; }
+}
+$('btnStart').onclick = () => { if (!playerName() && !LS.get('asked', false)) { LS.set('asked', true); askName(startGame); } else startGame(); };
+$('btnName').onclick = () => askName(null);
+$('btnBoard').onclick = () => showBoard(choice.mode);
+$('btnBoard2').onclick = () => showBoard(G.mode);
+$('btnBook').onclick = showBook;
+$('btnShare').onclick = shareScore;
+$('btnGoogle').onclick = () => googleClick('menuNote');
+$('btnGoogle2').onclick = () => googleClick('nameNote');
+$('nameSave').onclick = saveName;
+$('nameSkip').onclick = finishName;
+$('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); });
+$('boardTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showBoard(b.dataset.mode); });
+for (const b of document.querySelectorAll('.sheetClose')) b.onclick = () => { closeSheets(); refreshPlayer(); };
+refreshPlayer();
+if (Net.enabled) Net.load().catch(() => {});
+
 resize();
 resetGame('menu');
 refreshBest();
