@@ -2986,6 +2986,7 @@ if (Net.enabled) Net.load().catch(() => {});
 
 /* ---- ziyaret sayacı (GoatCounter, çerezsiz): yalnız yayındaki sitede ---- */
 if (location.hostname === 'mhsnlsy.github.io') {
+  window.goatcounter = { path: '/yokus/' }; // ?v=2 gibi ekler ayrı satır açmasın
   const s = document.createElement('script');
   s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://muhsin.goatcounter.com/count';
   document.head.appendChild(s);
