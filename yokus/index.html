@@ -585,28 +585,80 @@ class Decals {
   }
 }
 
-/* ---- karlı yol dokusu ---- */
+/* ---- karlı yol: tekerlek izleri, ayak izleri; lamba ışığı, Arnavut kaldırımı ve pırıltı shader'da ---- */
 const snowTex = canvasTex(512, 1024, (g, W, H) => {
-  g.fillStyle = '#c6d2ee'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#bac9ea'; g.fillRect(0, 0, W, H);
   const wrap = fn => { for (const dy of [-H, 0, H]) { g.save(); g.translate(0, dy); fn(); g.restore(); } };
-  for (let i = 0; i < 520; i++) {
-    const x = rand(0, W), y = rand(0, H), r = rand(8, 54), col = Math.random() < 0.55 ? '255,255,255' : '132,154,206';
-    wrap(() => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${rand(.12, .3)})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); });
+  for (let i = 0; i < 420; i++) {
+    const x = rand(0, W), y = rand(0, H), r = rand(10, 60), col = Math.random() < 0.5 ? '236,243,255' : '138,158,208';
+    wrap(() => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${rand(.12, .28)})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); });
   }
-  g.lineCap = 'round';
-  for (let i = 0; i < 26; i++) {
-    const x = rand(30, W - 30), y = rand(0, H), len = rand(130, 520), bend = rand(-40, 40), gap = rand(26, 36);
-    wrap(() => {
-      for (const o of [0, gap]) {
-        g.strokeStyle = 'rgba(116,138,192,.34)'; g.lineWidth = rand(4, 7); g.beginPath(); g.moveTo(x + o, y); g.bezierCurveTo(x + o + bend, y + len * .33, x + o - bend, y + len * .66, x + o, y + len); g.stroke();
-        g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + o + 5, y); g.bezierCurveTo(x + o + 5 + bend, y + len * .33, x + o + 5 - bend, y + len * .66, x + o + 5, y + len); g.stroke();
-      }
-    });
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  // iki şeritte araba izi: ezilmiş kar + kenar kabartısı
+  for (const [cx, amp, ph] of [[150, 7, 0], [214, 7, 0], [318, 9, 2.4], [382, 9, 2.4]]) {
+    const path = o => { g.beginPath(); for (let y = 0; y <= H; y += 16) { const x = cx + o + amp * Math.sin(y / H * Math.PI * 4 + ph); y ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
+    g.strokeStyle = 'rgba(100,122,178,.2)'; g.lineWidth = 22; path(0);
+    g.strokeStyle = 'rgba(92,112,168,.22)'; g.lineWidth = 9; path(0);
+    g.strokeStyle = 'rgba(245,249,255,.5)'; g.lineWidth = 3; path(14); path(-14);
+    g.strokeStyle = 'rgba(90,110,166,.22)'; g.lineWidth = 2; for (let y = 8; y < H; y += 16) { const x = cx + amp * Math.sin(y / H * Math.PI * 4 + ph); g.beginPath(); g.moveTo(x - 9, y - 3); g.lineTo(x, y + 2); g.lineTo(x + 9, y - 3); g.stroke(); }
   }
-  for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() < 0.75 ? 'rgba(255,255,255,.85)' : 'rgba(100,122,180,.4)'; const s = rand(1, 2.8); g.fillRect(rand(0, W), rand(0, H), s, s); }
+  // kenarlarda ayak izleri
+  for (const cx of [48, 466]) for (let y = 14; y < H; y += 34) {
+    const x = cx + rand(-5, 5) + ((y / 34 | 0) % 2 ? 11 : -11);
+    g.fillStyle = 'rgba(96,116,172,.38)'; g.beginPath(); g.ellipse(x, y, 6, 10, rand(-.15, .15), 0, 7); g.fill();
+    g.fillStyle = 'rgba(245,249,255,.55)'; g.fillRect(x - 5, y + 9, 10, 2);
+  }
+  for (let i = 0; i < 2200; i++) { g.fillStyle = Math.random() < 0.7 ? 'rgba(255,255,255,.75)' : 'rgba(100,122,180,.35)'; const s = rand(1, 2.6); g.fillRect(rand(0, W), rand(0, H), s, s); }
 });
 snowTex.wrapT = THREE.RepeatWrapping;
-const matRoad = new THREE.MeshPhongMaterial({ map: snowTex, shininess: 36, specular: 0x1e2640 });
+const matRoad = new THREE.MeshPhongMaterial({ map: snowTex, shininess: 24, specular: 0x0c101e });
+matRoad.onBeforeCompile = sh => {
+  sh.uniforms.uTime = skyUni.uTime;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRd; varying vec3 vWr;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRd = position.xz; vWr = (modelMatrix * vec4(transformed, 1.)).xyz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    varying vec2 vRd; varying vec3 vWr; uniform float uTime;
+    float rh(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+    float rn(vec2 p, float per){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); float a=mod(i.y,per), b=mod(i.y+1.,per);
+      return mix(mix(rh(vec2(i.x,a)),rh(vec2(i.x+1.,a)),f.x), mix(rh(vec2(i.x,b)),rh(vec2(i.x+1.,b)),f.x), f.y); }`)
+    .replace('#include <envmap_fragment>', `#include <envmap_fragment>
+    {
+      vec3 base = diffuseColor.rgb;
+      float dist = length(cameraPosition - vWr);
+      // Arnavut kaldırımı: karın inceldiği yamalarda taşlar görünür (parça sınırında kesintisiz)
+      vec2 q = vec2(vRd.x / .27, -vRd.y / (20. / 90.));
+      q.x += mod(floor(q.y), 2.) * .5;
+      vec2 cell = floor(q), f = fract(q) - .5;
+      // köşeleri yuvarlatılmış küp taş; uzakta derz kaybolsun (kırpışma olmasın)
+      float stone = 1. - smoothstep(.32, .50, length(max(abs(f) - .2, 0.)) + .2);
+      stone = mix(stone, .65, smoothstep(9., 22., dist));
+      float thin = smoothstep(.56, .78, rn(vec2(vRd.x * .8, -vRd.y * .5), 10.) * .75 + rn(vec2(vRd.x * 2.6, -vRd.y * 1.6), 32.) * .25);
+      thin *= (1. - smoothstep(3.6, 4.8, abs(vRd.x))) * (1. - smoothstep(24., 55., dist));
+      float tone = .85 + .3 * rh(vec2(cell.x, mod(cell.y, 90.)));
+      vec3 cob = mix(vec3(.66,.73,.92), vec3(.34,.37,.54) * tone, stone);
+      outgoingLight = mix(outgoingLight, cob * (.55 + .5 * dot(outgoingLight, vec3(.333)) / max(.2, dot(base, vec3(.333)))), thin * .62);
+      // sokak lambalarının sıcak ışık havuzları (her 20 m'de solda ve sağda birer lamba)
+      float zl = mod(vRd.y + 4. + 10., 20.) - 10., zr = mod(vRd.y + 14. + 10., 20.) - 10.;
+      float xl = vRd.x + 4.6, xr = vRd.x - 4.6;
+      float pool = exp(-(xl*xl*.16 + zl*zl*.14)) + exp(-(xr*xr*.16 + zr*zr*.14));
+      // dükkân ve pencerelerden kaldırım kenarına vuran ışık
+      float spill = smoothstep(3.0, 5.5, abs(vRd.x)) * smoothstep(.45, .8, rn(vec2(sign(vRd.x) * 9., -vRd.y * .6), 12.));
+      float warm = clamp(pool * 1.15 + spill * .6, 0., 1.);
+      outgoingLight = mix(outgoingLight, outgoingLight * vec3(1.16, .91, .66) + vec3(.09, .035, 0.), warm);
+      // yumuşak diz: kar asla patlamasın
+      vec3 over = max(outgoingLight - .76, 0.);
+      outgoingLight = min(outgoingLight, vec3(.76)) + over / (1. + over * 7.);
+      // pırıltı: bakış açısı değiştikçe yanıp sönen kristaller
+      vec2 sc = floor(vRd * 13.);
+      float h = rh(sc);
+      if (h > .975) {
+        vec3 V = (cameraPosition - vWr) / max(dist, .01);
+        float tw = pow(.5 + .5 * sin(h * 900. + dot(V, vec3(31., 47., 29.)) + uTime * 2.), 10.);
+        float dotm = 1. - smoothstep(.12, .48, length(fract(vRd * 13.) - .5));
+        outgoingLight += vec3(.85, .92, 1.) * tw * dotm * (1. - thin) * (1. - smoothstep(9., 30., dist)) * .75;
+      }
+    }`);
+};
 /* yol üzerindeki yumuşak tümsekler (parçalar arasında kesintisiz) */
 const bumpZ = Math.PI * 2 / CHUNK;
 const roadBump = (x, z) => 0.028 * Math.sin(x * 1.7 + z * bumpZ * 3) + 0.018 * Math.sin(x * 3.1 - z * bumpZ * 5);
@@ -762,6 +814,7 @@ function building(S, side, z0, w) {
   for (let i = 0; i < 2; i++) {
     const chx = side * rand(8.6, 7 + depth), chz = zc + rand(-w, w) * 0.3;
     S.W.box(chx, top + 1.0, chz, 0.45, 1.6, 0.45, 0x8a4f43);
+    S.chim.push({ x: chx, y: top + 2.0, z: chz, az: zc });
     S.W.box(chx, top + 1.84, chz, 0.58, 0.1, 0.58, 0x5c3a35);
     S.W.add(BALL_LO, 0xeef3ff, chx, top + 1.92, chz, 0.55, 0.22, 0.55);
   }
@@ -786,7 +839,8 @@ function lamp(S, x, z) {
 
 /* open: meydan için o yandaki evler yok (-1 sol, 1 sağ) */
 function makeChunk(index, open = 0) {
-  const g = new THREE.Group(), S = { W: new Builder(), F: new Builder(), A: new Builder(), G: new Builder(), D: new Decals() };
+  const g = new THREE.Group(), S = { W: new Builder(), F: new Builder(), A: new Builder(), G: new Builder(), D: new Decals(), chim: [] };
+  g.userData.chim = S.chim;
   const Y = z => K * z;
   const rg = roadGeo.clone(), rz = [], rm = [];
   for (let i = 0; i < rg.attributes.position.count; i++) { rz.push(rg.attributes.position.getZ(i)); rm.push(1); }
@@ -798,6 +852,7 @@ function makeChunk(index, open = 0) {
     flat(side < 0 ? -7.6 : 5.55, side < 0 ? -5.55 : 7.6, 0.06, 0xb9c4e2);
     flat(side < 0 ? -55 : 7.6, side < 0 ? -7.6 : 55, -0.6, 0x66709a);
     snowBank(S.W, side);
+    snowMounds(S, side);
     for (let i = 0; i < 16; i++) { const z = -(i + 0.5) * CHUNK / 16; S.W.rb(side * 5.36, Y(z) - 0.02, z, 0.2, 0.18, CHUNK / 16 * 0.93, 0.05, i % 2 ? 0x8b90ac : 0xc9d0e6, -ANG, 0, 0, 1); }
     // demir babalar: yanından geçerken hız hissi verir
     for (let i = 0; i < 5; i++) {
@@ -837,6 +892,7 @@ function makeChunk(index, open = 0) {
       building(S, side, z, w);
       z -= w;
     }
+    streetLife(S, side);
     // arka sıra
     for (let i = 0; i < 3; i++) {
       const bz = -(i + 0.5) * CHUNK / 3, x = side * rand(18, 25), h = rand(4, 9), y = Y(bz) - 2;
@@ -860,8 +916,7 @@ function makeChunk(index, open = 0) {
   for (const [x, z] of [[-6.05, -4], [6.05, -14]]) {
     pinAt(S, z); lamp(S, x, z); pinAt(S, null);
     const s = glowSprite(0xffad52, 2.6, 0.55); s.position.set(x - Math.sign(x) * 0.62, K * z + 3.45, z); g.add(s);
-    const pool = new THREE.Mesh(poolGeo, matPool); pool.position.set(x * 0.66, K * z + 0.1, z); g.add(pool);
-    deco.push({ o: s, z, dy: 3.45 }, { o: pool, z, dy: 0.1, flat: true });
+    deco.push({ o: s, z, dy: 3.45 });
   }
   const fine = S.F.mesh(matWorld, false, false);
   g.userData.fine = fine;
@@ -896,7 +951,7 @@ function shapeChunk(c, index, terr) {
     const s = s0 - d.z; d.o.position.y = terr.y(s) - h0 + d.dy;
     if (d.flat) d.o.rotation.x = -Math.atan(terr.g(s));
   }
-  c.position.set(0, h0, -s0);
+  c.position.set(0, h0, -s0); c.userData.s0 = s0;
 }
 const addChunk = c => { c.visible = false; c.userData.key = ''; scene.add(c); return c; };
 const chunks = [];
@@ -910,11 +965,11 @@ const MOON_DIR = new THREE.Vector3(150, 120, -700).normalize();
 const NOISE_GLSL = `
   float hsh(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
   float nz(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x), mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x), f.y); }`;
-const skyUni = { uTime: { value: 0 }, uMoon: { value: MOON_DIR } };
+const skyUni = { uTime: { value: 0 }, uMoon: { value: MOON_DIR }, uMood: { value: 0 } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.ShaderMaterial({
   uniforms: skyUni, side: THREE.BackSide, depthWrite: false,
   vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `varying vec3 vD; uniform float uTime; uniform vec3 uMoon; ${NOISE_GLSL}
+  fragmentShader: `varying vec3 vD; uniform float uTime, uMood; uniform vec3 uMoon; ${NOISE_GLSL}
   float fbm(vec2 p){ float s=0., a=.55; for(int i=0;i<4;i++){ s+=a*nz(p); p=p*2.03+7.1; a*=.5; } return s; }
   void main(){
     vec3 d = normalize(vD); float h = d.y;
@@ -924,6 +979,8 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.Shad
     c = mix(c, vec3(.23,.29,.55), smoothstep(.09,.22,h));
     c = mix(c, vec3(.095,.135,.34), smoothstep(.22,.5,h));
     c = mix(c, vec3(.03,.05,.17), smoothstep(.5,1.,h));
+    // gece koyulaştıkça pembe ufuk mora, tepe laciverte döner
+    c = mix(c, c * vec3(.55,.66,.92) + vec3(.0,.015,.05), uMood * smoothstep(-.02,.06,h));
     vec2 uv = d.xz / (h + .22);
     float n = fbm(uv * vec2(1.3, 2.6) + vec2(uTime * .006, 0.));
     float band = smoothstep(.015,.09,h) * (1. - smoothstep(.3,.62,h));
@@ -933,7 +990,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.Shad
     vec3 sp = d * 230.; vec3 cell = floor(sp);
     float st = hsh(cell.xy + cell.z * 17.3);
     float dot_ = smoothstep(.42, .05, length(fract(sp) - .5));
-    c += step(.985, st) * dot_ * smoothstep(.12,.35,h) * (1. - cl) * (.55 + .45 * sin(uTime * 2. + st * 900.));
+    c += step(.985 - .012 * uMood, st) * dot_ * smoothstep(.12,.35,h) * (1. - cl) * (.55 + .45 * sin(uTime * 2. + st * 900.));
     float md = dot(d, uMoon);
     float disc = smoothstep(.99976, .99983, md);
     float crater = .86 + .2 * nz(d.xy * 260.);
@@ -1183,6 +1240,105 @@ class Particles {
   }
 }
 const trail = new Particles(900, false), sparks = new Particles(360, true), smoke = new Particles(60, false);
+/* ---- sokak hayatı: kar tümsekleri, şemsiyeli insanlar, kardan adamlar, sandıklar ---- */
+function snowMounds(S, side) {
+  for (let i = 0; i < 9; i++) {
+    const z = -(i + rand(.1, .9)) * CHUNK / 9, x = side * rand(5.55, 6.35);
+    pinAt(S, z);
+    S.W.add(BALL_LO, pick([0xe6eefd, 0xdbe5fb, 0xf0f5ff]), x, K * z + 0.16, z, rand(.55, 1.05), rand(.28, .55), rand(.8, 1.7), 0, rand(0, 3), 0);
+  }
+  pinAt(S, null);
+}
+function person(S, x, z) {
+  const y = K * z, coat = pick([0xb8323a, 0x2f6b5a, 0x2e4f8a, 0x7a3b73, 0xc2742c, 0x33384f]), dir = Math.random() < .5 ? 1 : -1;
+  pinAt(S, z);
+  for (const k of [-1, 1]) { S.W.box(x + k * .12, y + .32, z + k * dir * .08, .16, .6, .18, 0x1d2133, k * dir * .16, 0, 0); S.W.box(x + k * .12, y + .06, z + k * dir * .2, .19, .12, .3, 0x14161f); }
+  S.W.add(CONE, coat, x, y + .95, z, .74, 1.05, .6);
+  S.W.rb(x, y + 1.14, z, .46, .56, .32, .14, coat);
+  S.W.add(BALL_LO, 0xe0ac86, x, y + 1.6, z, .32, .34, .32);
+  S.W.add(BALL_LO, pick([0xd9a441, 0xa23c45, 0x3f719c, 0x262a3a]), x, y + 1.74, z, .36, .22, .36);
+  S.W.rb(x, y + 1.41, z, .34, .12, .34, .05, pick([0xf2d16b, 0xe8e2d0, 0xc0453c]), 0, 0, 0, 1);
+  if (Math.random() < .5) {
+    const u = pick([0xc23b32, 0xe0a641, 0x3f719c, 0x5d8a78, 0x8a4f8f]);
+    S.W.box(x + .24, y + 1.7, z, .035, 1.0, .035, 0x2a2e3c);
+    S.W.add(CONE, u, x + .14, y + 2.28, z, 1.3, .36, 1.3);
+    S.W.add(CONE, 0xeef3ff, x + .14, y + 2.42, z, .66, .17, .66);
+  } else S.W.rb(x + dir * .3, y + .72, z, .16, .3, .32, .05, 0x6a3a2c, 0, 0, 0, 1); // file çantası
+  pinAt(S, null);
+}
+function snowman(S, x, z, face) {
+  const y = K * z;
+  pinAt(S, z);
+  S.W.add(BALL, 0xf1f6ff, x, y + .42, z, .95, .85, .95);
+  S.W.add(BALL, 0xf5f9ff, x, y + 1.04, z, .66, .62, .66);
+  S.W.add(BALL_LO, 0xf8fbff, x, y + 1.52, z, .46, .46, .46);
+  S.W.add(CONE, 0xf08a2a, x + face * .32, y + 1.52, z, .11, .3, .11, 0, 0, -face * Math.PI / 2);
+  for (const k of [-1, 1]) S.W.box(x + face * .2, y + 1.62, z + k * .09, .06, .06, .06, 0x14161f);
+  S.W.rb(x, y + 1.3, z, .48, .12, .48, .05, 0xc23b32, 0, 0, 0, 1);
+  S.W.box(x + face * .24, y + 1.14, z + .12, .06, .3, .12, 0xc23b32);
+  S.W.add(CYL, 0x2a2e3c, x, y + 1.82, z, .3, .22, .3);
+  S.W.add(CYL, 0x2a2e3c, x, y + 1.73, z, .46, .04, .46);
+  for (const k of [-1, 1]) S.W.capsule([x, y + 1.08, z + k * .3], [x + face * .12, y + 1.38, z + k * .72], .028, 0x4a3428);
+  pinAt(S, null);
+}
+function crates(S, x, z) {
+  const y = K * z;
+  pinAt(S, z);
+  for (const [dx, dy, dz, s] of [[0, .24, 0, .48], [0, .24, -.55, .48], [.02, .68, -.26, .4]]) {
+    S.W.box(x + dx, y + dy, z + dz, s, s, s, 0x8a5a34);
+    S.W.box(x + dx, y + dy, z + dz, s + .03, .06, s + .03, 0x5c3a24);
+  }
+  S.W.add(BALL_LO, 0xeef3ff, x, y + .5, z - .55, .5, .16, .5);
+  S.W.add(BALL_LO, 0xeef3ff, x, y + .9, z - .26, .44, .16, .44);
+  for (let i = 0; i < 5; i++) S.W.add(BALL_LO, pick([0xf08a2a, 0xf5b02e, 0xd8432f]), x + rand(-.12, .12), y + .54, z + rand(-.12, .12), .15, .15, .15);
+  pinAt(S, null);
+}
+function streetLife(S, side) {
+  // lambaların (z=-4, -14) arasında kalan boşluklar
+  const spots = [-1.8, -7.2, -10.6, -17.4].sort(() => Math.random() - .5);
+  if (Math.random() < .75) person(S, side * rand(6.4, 6.8), spots[0]);
+  if (Math.random() < .4) person(S, side * rand(6.4, 6.8), spots[1]);
+  const r = Math.random();
+  if (r < .26) snowman(S, side * 6.6, spots[2], -side);
+  else if (r < .5) crates(S, side * 6.75, spots[2]);
+}
+
+/* ---- baca dumanı ve karşı kıyıda havai fişek ---- */
+const chimSmoke = new Particles(150, false), fireworks = new Particles(520, false);
+let chimT = 0, fwT = 1;
+function updateAmbience(dt, s, terr) {
+  // gökyüzü yol boyunca değişir: Tünel'de gün batımı, yokuşun ortasında koyu gece, Karaköy'de şehir ışıkları
+  const rs = G.mode === 'ferry' ? s : routeS(s);
+  skyUni.uMood.value = clamp((rs - 250) / 450, 0, 1) * clamp((1300 - rs) / 250, 0, 1);
+  chimT -= dt;
+  if (chimT <= 0) {
+    chimT = 0.16;
+    const list = [];
+    for (const c of scene.children) {
+      const h = c.visible && c.userData.chim;
+      if (!h) continue;
+      const d = -c.position.z - s;
+      if (d > -5 && d < 60) for (const p of h) list.push([p, c.userData.s0]);
+    }
+    if (list.length) {
+      const [p, s0] = pick(list);
+      chimSmoke.emit(p.x + rand(-.1, .1), p.y - K * p.az + terr.y(s0 - p.az) + .1, p.z - s0, rand(-.1, .4), rand(.6, 1.1), rand(-.15, .15), rand(1.8, 2.8), rand(.4, .65), 0xc4bfd8, 0, 0.55, 0.42);
+    }
+  }
+  fwT -= dt;
+  const party = G.state === 'menu' || (G.mode === 'ferry' && (s > 1120 || G.over === 'win')) || (G.mode !== 'ferry' && rs > 1150);
+  if (party && fwT <= 0) {
+    fwT = G.over === 'win' ? rand(.25, .5) : rand(.7, 1.5);
+    const cx = rand(-75, 75), cz = -s - rand(300, 380), cy = vista.position.y + rand(48, 92);
+    const col = pick([0xffc14d, 0xff5a7a, 0x66e0ff, 0x9dff8a, 0xd59bff, 0xfff0c0]);
+    for (let i = 0; i < 80; i++) {
+      const a = rand(0, 6.283), u = rand(-1, 1), r = Math.sqrt(1 - u * u), v = rand(15, 22);
+      fireworks.emit(cx, cy, cz, Math.cos(a) * r * v, u * v, Math.sin(a) * r * v * .4, rand(1.2, 1.9), rand(5, 9), i % 7 ? col : 0xffffff, 9, 0, 1);
+    }
+  }
+  chimSmoke.update(dt); fireworks.update(dt);
+}
+
 // kıvılcım çizgileri (metalik parlama)
 const streakGeo = new THREE.BufferGeometry();
 streakGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(360 * 6), 3).setUsage(THREE.DynamicDrawUsage));
@@ -2053,7 +2209,7 @@ function resetGame(state) {
     stateT: 0, horn: 0, depart: 0, shake: 0, over: null, paused: false
   });
   pier.visible = G.mode === 'ferry';
-  trail.clear(); sparks.clear(); smoke.clear();
+  trail.clear(); sparks.clear(); smoke.clear(); chimSmoke.clear(); fireworks.clear();
   for (const k in sledMeshes) sledMeshes[k].visible = k === G.sledKey;
   body.rotation.set(0, 0, 0); body.position.set(0, 0, 0);
   resetCamera(); trackPts.length = 0; ferrySway = null; bellDone = false;
@@ -2419,12 +2575,13 @@ function visuals(dt) {
   }
   for (const p of PLAZAS) for (const c of p.chunks) if (c.visible) { const d = -c.position.z - s; if (d < -CHUNK * 2 || d > CHUNK * NCHUNK) c.visible = false; }
   updateIstanbul(dt, s, terr);
+  updateAmbience(dt, s, terr);
   // sıradaki sokak lambaları gerçek ışık verir
   const n0 = Math.floor((s - 4) / 10);
   for (let n = n0; n < n0 + 3; n++) {
     const l = lampLights[((n % 3) + 3) % 3], ls = 4 + 10 * n, x = (((n % 2) + 2) % 2 === 0) ? -5.4 : 5.4;
     l.position.set(x * 0.9, slopeY(ls) + 3.2, -ls);
-    l.intensity = 0.9 * clamp(1 - Math.abs(ls - s - 5) / 15, 0, 1);
+    l.intensity = 0.6 * clamp(1 - Math.abs(ls - s - 5) / 15, 0, 1);
   }
   sun.position.set(G.x - 9, y + 24, -s + 12); sun.target.position.set(G.x * 0.5, y - 3, -s - 10);
   // Boğaz ve vapur
