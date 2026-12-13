@@ -41,6 +41,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + clamp(108px,17%,150px));transform:translate(-50%,0);z-index:6;font-weight:800;font-size:clamp(15px,4.2vw,24px);text-align:center;width:92%;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.85);opacity:0;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,-10px)}
 </style>
+<style>#jhint{position:fixed;left:50%;top:34%;transform:translateX(-50%);padding:8px 20px;border-radius:99px;background:#ffc857;color:#1b1530;font-weight:800;font-size:20px;letter-spacing:.04em;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.35);animation:jh .45s ease-in-out infinite alternate;white-space:nowrap}#jhint.hidden{display:none}@keyframes jh{to{transform:translateX(-50%) scale(1.12)}}</style>
 <div id="hud" class="hidden">
   <div class="stats">
     <div class="stat"><small>Mesafe</small><b id="hDist">0 m</b></div>
@@ -55,6 +56,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <div id="shieldTxt" class="hidden">🫖 Sıcak Kalkan</div>
   <div id="district"></div>
   <div id="combo" class="hidden"></div>
+  <div id="jhint" class="hidden">▲ ZIPLA!</div>
 </div>
 <div id="toast" role="status"></div>
 
@@ -278,9 +280,9 @@ const K = 0.3;                       // yokuş eğimi
 const ANG = Math.atan(K);
 const FINISH = 1500, TIME_LIMIT = 60, CHUNK = 20, NCHUNK = 12;
 const SLEDS = {
-  tray:  { name:'Fırın Tepsisi', vmax:35, acc:5,   lat:8,    resp:3.2, jump:8.6 },
-  basin: { name:'Plastik Leğen', vmax:31, acc:6.5, lat:9.2,  resp:6.5, jump:10.8 },
-  bag:   { name:'Market Poşeti', vmax:28, acc:8,   lat:12,   resp:13,  jump:9.2 }
+  tray:  { name:'Fırın Tepsisi', vmax:35, acc:5,   lat:8,    resp:3.2, jump:12.4 },
+  basin: { name:'Plastik Leğen', vmax:31, acc:6.5, lat:9.2,  resp:6.5, jump:13.8 },
+  bag:   { name:'Market Poşeti', vmax:28, acc:8,   lat:12,   resp:13,  jump:13 }
 };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1304,6 +1306,48 @@ function streetLife(S, side) {
 }
 
 /* ---- baca dumanı ve karşı kıyıda havai fişek ---- */
+/* ---- zıplama hissi: esneme/ezilme, kar halkası, pırıltı izi, ilk denemelerde "ZIPLA" ipucu ---- */
+const squash = { d: 0, v: 0 };
+const jumpRings = [0, 1].map(() => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 40).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+  m.visible = false; m.userData.t = 9; scene.add(m); return m;
+});
+let jumpRingI = 0;
+function jumpFx(landing) {
+  squash.d = landing ? -0.3 : 0.3; squash.v = 0;
+  const r = jumpRings[jumpRingI++ % 2]; r.userData.t = 0;
+  const y = slopeY(G.s), n = landing ? 30 : 22;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.283;
+    trail.emit(G.x + Math.cos(a) * 0.7, y + 0.15, -G.s + Math.sin(a) * 0.7, Math.cos(a) * rand(3, 6), rand(.8, 2.8), Math.sin(a) * 3 - G.v * rand(.7, .9), rand(.3, .55), rand(.2, .4), 0xffffff, 6);
+  }
+}
+function jumpAhead() {
+  if (G.state !== 'play' || G.h > 0 || G.jumped >= 3 || G.shield > 0) return false;
+  return G.entities.some(e => {
+    if (e.done || (e.type !== 'cat' && e.type !== 'taxi') || Math.abs(G.x - e.x) > e.hx + 0.4) return false;
+    const t = (e.s - e.hz - 0.45 - G.s) / Math.max(8, G.v);
+    return t > 0.04 && t < 0.42;
+  });
+}
+function updateJumpFx(dt, playing) {
+  const grade = gradeAt(G.s);
+  squash.v += (-260 * squash.d - 17 * squash.v) * dt; squash.d += squash.v * dt;
+  if (G.state !== 'play') { squash.d = 0; squash.v = 0; }
+  body.scale.set(1 - squash.d * 0.55, 1 + squash.d, 1 - squash.d * 0.55);
+  for (const r of jumpRings) {
+    const t = r.userData.t += dt;
+    r.visible = t < 0.42 && G.state === 'play';
+    if (!r.visible) continue;
+    const k = 0.9 + t * 7; r.scale.set(k, 1, k);
+    r.position.set(G.x, slopeY(G.s) + 0.13, -G.s); r.rotation.x = -Math.atan(grade);
+    r.material.opacity = 0.8 * (1 - t / 0.42);
+  }
+  if (playing && G.hop && G.h > 0.2) for (let i = 0; i < 2; i++)
+    sparks.emit(G.x + rand(-.65, .65), slopeY(G.s) + G.h + rand(0, .25), -G.s + rand(.3, 1), rand(-.6, .6), rand(-1.2, .2), -G.v * 0.9, rand(.25, .45), rand(.12, .24), pick([0xffd45a, 0xfff2c0, 0x9fd8ff]), 0);
+  $('jhint').classList.toggle('hidden', !(playing && jumpAhead()));
+}
 const chimSmoke = new Particles(150, false), fireworks = new Particles(520, false);
 let chimT = 0, fwT = 1;
 function updateAmbience(dt, s, terr) {
@@ -2438,7 +2482,7 @@ function playStep(dt) {
   G.top = Math.max(G.top, G.v);
 
   const dir = input.axis || (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  const resp = S.resp * (ice ? 0.22 : 1) * (grounded ? 1 : 0.5);
+  const resp = S.resp * (ice ? 0.22 : 1) * (grounded ? 1 : 0.8);
   G.vx += (dir * S.lat - G.vx) * Math.min(1, resp * dt);
   G.x += G.vx * dt;
   if (Math.abs(G.x) > 4.9) { G.x = Math.sign(G.x) * 4.9; G.vx *= -0.25; }
@@ -2447,19 +2491,20 @@ function playStep(dt) {
   const terr = TERR[G.mode], y0 = terr.y(G.s), along = -g * G.v;
   G.jumpBuf -= dt;
   if (G.jumpBuf > 0 && G.h > 0.5 && G.spin === 0) { // havada ikinci dokunuş: takla (inişe yetişecek süre varsa)
-    const up = G.vy + g * G.v, left = (up + Math.sqrt(up * up + 56 * G.h)) / 28;
-    if (left > 0.36) { G.spin = 0.001; G.jumpBuf = 0; Sound.tone(420, 900, 0.3, 'sine', 0.12); }
+    const up = G.vy + g * G.v, left = (up + Math.sqrt(up * up + (G.hop ? 84 : 56) * G.h)) / (G.hop ? 40 : 28);
+    if (left > 0.3) { G.spin = 0.001; G.jumpBuf = 0; Sound.tone(420, 900, 0.3, 'sine', 0.12); }
   }
-  if (G.spin > 0) { G.spin += dt / 0.5; if (G.spin >= 1) { G.spin = 0; G.tricks++; award(150, 'Takla!'); } }
-  if (G.jumpBuf > 0 && G.h <= 0) { G.ay = y0; G.vy = along + S.jump; G.h = 0.001; G.jumpBuf = 0; Sound.jump(); puff(14); }
+  if (G.spin > 0) { G.spin += dt / 0.35; if (G.spin >= 1) { G.spin = 0; G.tricks++; award(150, 'Takla!'); } }
+  if (G.jumpBuf > 0 && G.h <= 0) { G.ay = y0; G.vy = along + S.jump; G.h = 0.001; G.jumpBuf = 0; G.hop = true; G.air = 0; Sound.jump(); jumpFx(false); }
   G.s += G.v * dt;
   const y1 = terr.y(G.s);
   if (G.h > 0) {
-    G.vy -= 28 * dt; G.ay += G.vy * dt; G.h = G.ay - y1; G.air += dt;
+    G.vy -= (G.hop ? (G.vy - along > 0 ? 34 : 42) : 28) * dt; G.ay += G.vy * dt; G.h = G.ay - y1; G.air += dt;
     if (G.h <= 0) {
       G.impact = -terr.g(G.s) * G.v - G.vy; G.h = 0;
+      const hopped = G.hop; G.hop = false; if (hopped) jumpFx(true);
       if (G.air > 0.22) { Sound.land(); puff(22 + Math.min(30, G.impact * 2 | 0)); }
-      if (G.air > 0.62) { G.bonus += 100; toast('Uçtun! +100', 1); }
+      if (G.air > (hopped ? 1.05 : 0.62)) { G.bonus += 100; toast('Uçtun! +100', 1); }
       G.air = 0;
       if (G.spin > 0) {
         if (G.spin > 0.82) { G.tricks++; award(150, 'Takla!'); }
@@ -2469,7 +2514,7 @@ function playStep(dt) {
     }
   } else {
     const fly = y0 + (along - 28 * dt) * dt;
-    if (fly - y1 > 0.0004) { G.ay = fly; G.vy = along - 28 * dt; G.h = fly - y1; G.air = 0; }
+    if (fly - y1 > 0.0004) { G.hop = false; G.ay = fly; G.vy = along - 28 * dt; G.h = fly - y1; G.air = 0; }
   }
 
   updateArcs(dt);
@@ -2493,7 +2538,8 @@ function playStep(dt) {
     }
     if (ds < e.hz + 0.45) e.minDx = Math.min(e.minDx === undefined ? 99 : e.minDx, dx);
     if (dx < e.hx + 0.4 && ds < e.hz + 0.45) {
-      if (G.h < e.h) {
+      const cleared = G.h >= e.h - 0.4 || (G.hop && G.air < 0.2 && G.spin === 0) || (e.over && G.s > e.s);
+      if (!cleared) {
         if (G.shield <= 0 && G.grace > 0) { e.done = true; continue; }
         if (G.shield <= 0 && G.nazar) {
           G.nazar = false; G.saved++; G.grace = 1.2; G.shake = 0.6; e.done = true; e.mesh.visible = false;
@@ -2627,7 +2673,7 @@ function visuals(dt) {
   if (G.state !== 'crash' && !flying) {
     const chatter = grounded ? (Math.sin(clock * 31) * 0.55 + Math.sin(clock * 47 + 2) * 0.45) * 0.016 * Math.min(1, G.v / 22) : 0;
     body.position.y = chatter - cam.dip * 0.12;
-    body.rotation.x = G.h > 0.001 ? clamp(G.h * 0.07, 0, 0.2) : chatter * 0.8;
+    body.rotation.x = G.h > 0.001 ? clamp((G.vy + grade * G.v) * 0.035, -0.16, 0.36) : chatter * 0.8;
     body.rotation.z = -cam.steer * 0.13 + chatter * 0.6;
     body.rotation.y = G.sledKey === 'basin' ? Math.sin(clock * 2.1) * 0.16 - G.vx * 0.025 : G.onIce ? Math.sin(clock * 9) * 0.16 : Math.sin(clock * 1.7) * 0.025;
   }
@@ -2688,6 +2734,7 @@ function visuals(dt) {
       const tail = m.getObjectByName('tail'); if (tail) tail.rotation.z = Math.sin(clock * 3 + e.phase) * 0.45;
     }
   }
+  updateJumpFx(dt, active && playing);
   trail.update(dt); sparks.update(dt); smoke.update(dt); updateStreaks();
 
   /* ---- kamera: yakın, yaylı, viraja yatan ---- */
@@ -2708,8 +2755,9 @@ function visuals(dt) {
   const rough = playing && grounded ? speedK * 0.022 + (G.onSalt && G.shield <= 0 ? 0.07 : 0) : 0;
   const shx = (Math.sin(clock * 23.7) + Math.sin(clock * 37.1 + 1.3)) * 0.5 * rough + rand(-1, 1) * G.shake * 0.22;
   const shy = (Math.sin(clock * 29.3 + 2) + Math.sin(clock * 43.9)) * 0.5 * rough + rand(-1, 1) * G.shake * 0.22;
-  let cx = cam.x + Math.sin(clock * 0.9) * 0.05, cy = y + cam.rise + high - 1.3 + cam.lift * 0.72 - cam.dip * 0.22, cz = -s + dist;
-  let lx = cam.x * 0.62 + G.x * 0.3 + G.vx * 0.11, ly = y + cam.ahead + 1.05 + cam.lift * 0.55 + 1.7 * smooth(clamp(1 - Math.abs(routeS(s) - 372) / 62, 0, 1)), lz = -s - 14;
+  const lf = cam.lift * 0.28 + Math.max(0, cam.lift - 2.8) * 0.45;
+  let cx = cam.x + Math.sin(clock * 0.9) * 0.05, cy = y + cam.rise + high - 1.3 + lf - cam.dip * 0.22, cz = -s + dist;
+  let lx = cam.x * 0.62 + G.x * 0.3 + G.vx * 0.11, ly = y + cam.ahead + 1.05 + lf * 0.7 + 1.7 * smooth(clamp(1 - Math.abs(routeS(s) - 372) / 62, 0, 1)), lz = -s - 14;
   let roll = cam.roll;
   if (playing && G.elapsed < 1.7) { // açılış: yandan süzülerek arkaya geç
     const k = 1 - smooth(G.elapsed / 1.7);
@@ -2760,6 +2808,7 @@ function endJoy() {
   joyId = null; input.axis = 0;
   $('joy').classList.remove('on'); $('joy').removeAttribute('style'); $('knob').style.transform = '';
 }
+let tapAt = 0, tapX = 0;
 function showTips() {
   clearTimeout(tipTimer);
   for (const id of ['tipJoy', 'tipJump']) $(id).classList.remove('off');
@@ -2770,7 +2819,7 @@ function showTips() {
   layer.addEventListener('pointerdown', e => {
     e.preventDefault(); Sound.init();
     if (joyId === null && e.clientX > innerWidth * 0.5 && e.clientY > innerHeight * 0.55) {
-      joyId = e.pointerId; joyX = e.clientX;
+      joyId = e.pointerId; joyX = e.clientX; tapAt = performance.now(); tapX = e.clientX;
       try { layer.setPointerCapture(e.pointerId); } catch (err) { /* yakalama desteklenmiyor */ }
       placeJoy(e.clientX, e.clientY); $('joy').classList.add('on'); $('tipJoy').classList.add('off');
     } else {
@@ -2781,6 +2830,7 @@ function showTips() {
     }
   });
   layer.addEventListener('pointermove', e => { if (e.pointerId === joyId) moveJoy(e.clientX); });
+  layer.addEventListener('pointerup', e => { if (e.pointerId === joyId && performance.now() - tapAt < 200 && Math.abs(e.clientX - tapX) < 10) pressJump(); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) layer.addEventListener(ev, e => { if (e.pointerId === joyId) endJoy(); });
   // iOS: uzun basışta büyüteç / metin seçimi çıkmasın
   layer.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
