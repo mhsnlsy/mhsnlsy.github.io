@@ -2146,13 +2146,15 @@ const runStat = k => k === 'endlessDist' ? (G.mode === 'endless' ? G.s : 0) : k 
 function checkMissions() {
   quest.active.forEach((id, i) => {
     const m = MISSIONS.find(x => x.id === id);
-    if (runStat(m.stat) < m.goal) return;
-    quest.done++;
-    for (let n = 0; n < MISSIONS.length; n++) {
-      const cand = MISSIONS[(quest.next + n) % MISSIONS.length];
-      if (quest.active.includes(cand.id) || cand.id === id || runStat(cand.stat) >= cand.goal) continue;
-      quest.active[i] = cand.id; quest.next = (quest.next + n + 1) % MISSIONS.length; break;
-    }
+    if (G.locked.includes(id) || runStat(m.stat) < m.goal) return; // her görev bir turda en çok bir kez sayılır
+    quest.done++; G.locked.push(id);
+    // yeni görev: önce bu turda henüz başarılmamış olanlar; hiç kalmadıysa sıradaki, sonraki tura saklanır
+    const order = MISSIONS.map((_, n) => (quest.next + n) % MISSIONS.length).filter(k => !quest.active.includes(MISSIONS[k].id));
+    let k = order.find(k => !G.locked.includes(MISSIONS[k].id) && runStat(MISSIONS[k].stat) < MISSIONS[k].goal);
+    if (k === undefined) k = order[0];
+    const cand = MISSIONS[k];
+    if (runStat(cand.stat) >= cand.goal) G.locked.push(cand.id);
+    quest.active[i] = cand.id; quest.next = (k + 1) % MISSIONS.length;
     G.doneNow.push(m.text); LS.set('quest', quest);
     toast('Görev tamam: ' + m.text, 2); Sound.win();
   });
@@ -2249,7 +2251,7 @@ function resetGame(state) {
     state, mode: state === 'menu' ? 'endless' : choice.mode, sled, sledKey: choice.sled,
     s: 0, x: 0, vx: 0, v: state === 'menu' ? 9 : 13, h: 0, vy: 0, ay: 0, air: 0, impact: 0, jumpBuf: 0,
     time: TIME_LIMIT, elapsed: 0, bonus: 0, score: 0, shield: 0, onSalt: false, onIce: false,
-    teas: 0, simits: 0, jumped: 0, top: 0, combo: 0, comboT: 0, maxCombo: 0, near: 0, tricks: 0, saved: 0, nazar: false, grace: 0, spin: 0, lastNazar: -150, spare: 0, doneNow: [], newStamps: [], entities: [], nextRow: 55, safeX: 0, lastTea: -60,
+    teas: 0, simits: 0, jumped: 0, top: 0, combo: 0, comboT: 0, maxCombo: 0, near: 0, tricks: 0, saved: 0, nazar: false, grace: 0, spin: 0, lastNazar: -150, spare: 0, doneNow: [], locked: [], newStamps: [], entities: [], nextRow: 55, safeX: 0, lastTea: -60,
     stateT: 0, horn: 0, depart: 0, shake: 0, over: null, paused: false
   });
   pier.visible = G.mode === 'ferry';
