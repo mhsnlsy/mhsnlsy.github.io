@@ -10,11 +10,11 @@ Bu depo Cloudflare Pages ile Git entegrasyonu üzerinden yayınlanacak şekilde 
 - Production branch: `main`
 - Framework preset: `None`
 - Build command: boş bırak
-- Build output directory: `/` (depo kökü)
-- Root directory: `/` (depo kökü)
+- Build output directory: `.` (depo kökü)
+- Root directory: varsayılanı kullan (depo kökü)
 - Custom domain: `muhsinulusoy.dev`
 
-Deponun kökündeki `index.html` doğrudan yayınlanır; derleme veya paket kurulumu gerekmez. Cloudflare Pages projesini oluşturduktan sonra **Custom domains** bölümünden `muhsinulusoy.dev` alan adını ekle. Alan adı Cloudflare zone üzerinde yönetiliyorsa gerekli CNAME kaydını Pages oluşturur.
+Deponun kökündeki `index.html` doğrudan yayınlanır; derleme veya paket kurulumu gerekmez. Cloudflare Pages projesini oluşturduktan sonra **Custom domains** bölümünden `muhsinulusoy.dev` alan adını ekle. Alan adı aynı Cloudflare hesabında bir zone olarak yönetiliyorsa gerekli DNS kaydını Pages oluşturur.
 
 ## Yerel önizleme
 
