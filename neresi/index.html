@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bu Neresi? — Eski İstanbul Fotoğrafları</title>
+<title>Burası Neresi? — Eski İstanbul Fotoğrafları</title>
 <meta name="description" content="1880 dolaylarında çekilmiş İstanbul fotoğraflarının nerede çekildiğini haritada bul. Her turda yerin hikâyesini oku.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -58,7 +58,7 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
 </head>
 <body>
 <header>
-  <h1>BU NERESİ? <span style="color:var(--muted);font-weight:400">· eski İstanbul</span></h1>
+  <h1>BURASI NERESİ? <span style="color:var(--muted);font-weight:400">· eski İstanbul</span></h1>
   <div class="hud"><span>Tur <b id="hudRound">0</b>/<b id="hudTotal">0</b></span><span>Puan <b id="hudScore">0</b></span></div>
 </header>
 
@@ -87,7 +87,7 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
 
 <div class="intro" id="intro">
   <div class="box">
-    <h2>Bu Neresi?</h2>
+    <h2>Burası Neresi?</h2>
     <p>1880 dolaylarında çekilmiş İstanbul fotoğraflarını göreceksin. Her birinin nerede çekildiğini haritada işaretle. Ne kadar yaklaşırsan o kadar çok puan alırsın.</p>
     <p style="font-size:.85rem">Fotoğraflar Abdullah Frères stüdyosuna aittir. ABD Kongre Kütüphanesi koleksiyonundan, Wikimedia Commons üzerinden, kamu malı olarak kullanılmaktadır.</p>
     <div class="row" style="justify-content:center"><button id="startBtn">Başla</button></div>
@@ -141,10 +141,11 @@ var $ = function(id){return document.getElementById(id)};
 var map, guessMarker, trueMarker, line;
 var order=[], idx=0, total=0, guess=null, locked=false;
 
-map = L.map("map",{zoomControl:true}).setView([41.02,28.98],12);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{
+var ISTANBUL = L.latLngBounds([40.80,28.50],[41.30,29.45]);
+map = L.map("map",{zoomControl:true,minZoom:10,maxBounds:ISTANBUL,maxBoundsViscosity:1}).setView([41.02,28.98],12);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
   maxZoom:18,
-  attribution:'&copy; OpenStreetMap, &copy; CARTO'
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> katkıda bulunanlar'
 }).addTo(map);
 
 function dot(cls){return L.divIcon({className:"",html:'<div class="'+cls+'"></div>',iconSize:[16,16],iconAnchor:[8,8]})}
