@@ -152,7 +152,10 @@
       letter-spacing: .18em; text-transform: uppercase;
     }
     .visual-palace { background: #e7d8c7; }
-    .visual-japan { background: #e8d9d6; }
+    .visual-tripos { background: #d3dfd2; }
+    .visual-niche { background: #d9dde0; }
+    .visual-reader { background: #e6dccb; }
+    .visual-guide { background: #ddd8e6; }
     .visual-weather { background: #d4e0df; }
     .project-content { display: flex; flex-direction: column; padding: 25px 26px 26px; min-height: 255px; }
     .project-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -284,7 +287,7 @@
       <section class="projects-section" id="projeler" aria-labelledby="projects-title">
         <div class="section-heading">
           <div>
-            <div class="section-kicker">Seçilmiş işler · 01—03</div>
+            <div class="section-kicker">Seçilmiş işler · 01—06</div>
             <h2 id="projects-title">Üzerinde çalıştıklarım</h2>
           </div>
           <p>Her biri ayrı bir merak alanından doğdu.</p>
@@ -306,7 +309,7 @@
               <span class="visual-label">İstanbul / Kültürel miras</span>
             </div>
             <div class="project-content">
-              <div class="project-meta"><span class="project-type">Etkileşimli kültür rehberi</span><span class="project-number">01 / 03</span></div>
+              <div class="project-meta"><span class="project-type">Etkileşimli kültür rehberi</span><span class="project-number">01 / 06</span></div>
               <h3>Topkapı Sarayı Rehberi</h3>
               <p>Sarayın avlularını, mekânlarını ve tarihî ayrıntılarını etkileşimli bir dijital rehberde buluşturan çalışma.</p>
               <div class="tags"><span class="tag">3B deneyim</span><span class="tag">Sesli anlatım</span><span class="tag">Tarih</span></div>
@@ -318,28 +321,98 @@
           </article>
 
           <article class="project">
-            <div class="project-visual visual-japan" aria-hidden="true">
+            <div class="project-visual visual-tripos" aria-hidden="true">
               <svg viewBox="0 0 600 280" preserveAspectRatio="xMidYMid slice">
-                <circle cx="420" cy="92" r="54" fill="#c95d4c" opacity=".88"/>
-                <path d="M70 230 220 87l91 87 69-58 160 114H70Z" fill="#657c78" opacity=".8"/>
-                <path d="m220 87 35 33-36-12-23 18z" fill="#f1f0ea" opacity=".9"/>
-                <path d="M70 230q105-31 210 0t250 0" fill="none" stroke="#405d5b" stroke-width="2" opacity=".5"/>
-                <g stroke="#344b4a" stroke-width="1.4" opacity=".45" fill="none">
-                  <path d="M0 245h600M75 258h450M120 219q70-17 140 0t140 0"/>
-                  <path d="M455 185v-50m-15 50h30m-22-50 7-14 7 14"/>
+                <g fill="none" stroke="#3f6a5a" stroke-width="1.4" opacity=".5">
+                  <path d="M-10 70q90-30 170 0t170 0 170 0 110 0M-10 120q90-30 170 0t170 0 170 0 110 0M-10 170q90-30 170 0t170 0 170 0 110 0"/>
                 </g>
-                <g fill="#344b4a" opacity=".55"><path d="M110 214v-35h9v35m-16-35 20-17 20 17z"/><path d="M500 219v-47h10v47m-18-47 23-19 23 19z"/></g>
+                <path d="M110 205C170 120 230 215 300 140S420 70 495 105" fill="none" stroke="#d95e42" stroke-width="2.4" stroke-dasharray="2 8" stroke-linecap="round"/>
+                <g fill="#d95e42"><circle cx="110" cy="205" r="7"/><circle cx="300" cy="140" r="7"/><circle cx="495" cy="105" r="7"/></g>
+                <g fill="#f1f0ea"><circle cx="110" cy="205" r="2.6"/><circle cx="300" cy="140" r="2.6"/><circle cx="495" cy="105" r="2.6"/></g>
               </svg>
-              <span class="visual-label">Japonya / Rota ve keşif</span>
+              <span class="visual-label">Seyahat / Harita ve rota</span>
             </div>
             <div class="project-content">
-              <div class="project-meta"><span class="project-type">Seyahat rehberi</span><span class="project-number">02 / 03</span></div>
-              <h3>Japonya 7 Günlük Tur</h3>
-              <p>Tokyo'dan Osaka'ya uzanan rotada Fuji, Kyoto, Nara ve Kobe duraklarını bir araya getiren gezi rehberi.</p>
-              <div class="tags"><span class="tag">7 günlük rota</span><span class="tag">Şehir keşfi</span><span class="tag">Japonya</span></div>
+              <div class="project-meta"><span class="project-type">Seyahat uygulaması</span><span class="project-number">02 / 06</span></div>
+              <h3>TripOS</h3>
+              <p>Sosyal medyada gördüğün yerleri doğrulanmış mekânlara, koleksiyonlara ve günlük rotalara dönüştüren kişisel seyahat işletim sistemi.</p>
+              <div class="tags"><span class="tag">Paylaşarak kaydet</span><span class="tag">Koleksiyonlar</span><span class="tag">Rota planı</span></div>
               <div class="project-links">
-                <a class="project-link" href="https://mhsnlsy.github.io/japan/"><span class="arrow">↗</span> Rotayı keşfet</a>
-                <a class="project-source" href="https://github.com/mhsnlsy/japan" target="_blank" rel="noopener noreferrer">Kaynak kod ↗</a>
+                <a class="project-link" href="https://tripos.muhsinulusoy.dev/"><span class="arrow">↗</span> Uygulamayı aç</a>
+                <a class="project-source" href="https://github.com/mhsnlsy/tripos" target="_blank" rel="noopener noreferrer">Kaynak kod ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project">
+            <div class="project-visual visual-niche" aria-hidden="true">
+              <svg viewBox="0 0 600 280" preserveAspectRatio="xMidYMid slice">
+                <rect x="90" y="50" width="420" height="190" rx="16" fill="#1b2828" opacity=".92"/>
+                <path d="M235 50h130v18q0 22-22 22h-86q-22 0-22-22z" fill="#0d1616"/>
+                <rect x="250" y="62" width="100" height="20" rx="10" fill="#f1f0ea" opacity=".16"/>
+                <g fill="none" stroke="#f1f0ea" stroke-width="1.5" opacity=".55">
+                  <rect x="150" y="125" width="130" height="62" rx="12"/>
+                  <rect x="320" y="125" width="130" height="62" rx="12"/>
+                </g>
+                <circle cx="215" cy="156" r="10" fill="#f0a58f" opacity=".9"/>
+                <path d="M358 156h54M358 146h34M358 166h42" stroke="#b9cbd0" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+              </svg>
+              <span class="visual-label">macOS / Çentik uygulaması</span>
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span class="project-type">MacBook uygulaması</span><span class="project-number">03 / 06</span></div>
+              <h3>Niche</h3>
+              <p>MacBook çentiğini medya kontrolü ve AirDrop rafıyla işlevli hale getiren, pil ve belleği az tüketecek şekilde tasarlanan cam temalı uygulama.</p>
+              <div class="tags"><span class="tag">macOS</span><span class="tag">Medya kontrolü</span><span class="tag">AirDrop</span></div>
+              <div class="project-links">
+                <a class="project-source" href="https://github.com/mhsnlsy/niche" target="_blank" rel="noopener noreferrer">Kaynak kod ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project">
+            <div class="project-visual visual-reader" aria-hidden="true">
+              <svg viewBox="0 0 600 280" preserveAspectRatio="xMidYMid slice">
+                <g fill="none" stroke="#7a5a3a" stroke-width="1.6" opacity=".7">
+                  <path d="M300 70v150M300 70q-60-20-130 0v150q70-20 130 0M300 70q60-20 130 0v150q-70-20-130 0"/>
+                  <path d="M195 105q40-9 80 0M195 130q40-9 80 0M195 155q40-9 80 0M325 105q40-9 80 0M325 130q40-9 80 0M325 155q40-9 80 0"/>
+                </g>
+                <path d="M300 70q60-20 130 0v150q-70-20-130 0z" fill="#7a5a3a" opacity=".1"/>
+                <path d="M404 70v44l11-9 11 9V70" fill="#d95e42" opacity=".85"/>
+              </svg>
+              <span class="visual-label">Android / E-kitap</span>
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span class="project-type">E-kitap okuyucu</span><span class="project-number">04 / 06</span></div>
+              <h3>Papyrio</h3>
+              <p>EPUB, DRM'siz MOBI ve PDF dosyalarını okuyan; yer imi, not, vurgu, sesli okuma ve okuma istatistikleri sunan, cihazlar arası eşitlemeli e-kitap okuyucu.</p>
+              <div class="tags"><span class="tag">EPUB · MOBI · PDF</span><span class="tag">Android</span><span class="tag">Eşitleme</span></div>
+              <div class="project-links">
+                <a class="project-link" href="/okur/"><span class="arrow">↗</span> Detaylar</a>
+                <a class="project-source" href="https://github.com/mhsnlsy/okur-reader" target="_blank" rel="noopener noreferrer">Kaynak kod ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project project-wide">
+            <div class="project-visual visual-guide" aria-hidden="true">
+              <svg viewBox="0 0 600 280" preserveAspectRatio="xMidYMid slice">
+                <g fill="none" stroke="#6a5a8a" stroke-width="2" stroke-linecap="round" opacity=".6">
+                  <path d="M300 150q40 0 40-40M300 150q80 0 80-80M300 150q120 0 120-120" transform="translate(0 40)"/>
+                  <path d="M300 190q-40 0-40-40M300 190q-80 0-80-80M300 190q-120 0-120-120"/>
+                </g>
+                <rect x="284" y="86" width="32" height="64" rx="16" fill="#6a5a8a" opacity=".85"/>
+                <path d="M270 140q0 36 30 36t30-36M300 176v24M280 200h40" fill="none" stroke="#6a5a8a" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+              </svg>
+              <span class="visual-label">Tur / Canlı ses</span>
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span class="project-type">Canlı ses rehberi</span><span class="project-number">05 / 06</span></div>
+              <h3>Rehber Ses</h3>
+              <p>Turlarda rehberin sesini katılımcıların kendi telefonlarına ve kulaklıklarına canlı aktaran, dinleyici sınırı olmayan, uygulama kurulumu gerektirmeyen yayın sistemi.</p>
+              <div class="tags"><span class="tag">Canlı yayın</span><span class="tag">Tarayıcıdan dinleme</span><span class="tag">Çevrimdışı mod</span></div>
+              <div class="project-links">
+                <span class="project-source">Tur rehberliği için kapalı kullanım</span>
               </div>
             </div>
           </article>
@@ -368,7 +441,7 @@
               <span class="visual-label">İstanbul / Meteoroloji ve veri</span>
             </div>
             <div class="project-content">
-              <div class="project-meta"><span class="project-type">Veri odaklı hava platformu</span><span class="live">Canlı platform</span><span class="project-number">03 / 03</span></div>
+              <div class="project-meta"><span class="project-type">Veri odaklı hava platformu</span><span class="live">Canlı platform</span><span class="project-number">06 / 06</span></div>
               <h3>İstanbul Havası</h3>
               <p>GFS ve ECMWF tahminlerini, gerçek istasyon gözlemlerini ve atmosferik analizleri bir araya getiren İstanbul odaklı meteoroloji platformu.</p>
               <div class="tags"><span class="tag">Model karşılaştırma</span><span class="tag">İstasyon verileri</span><span class="tag">Atmosfer analizi</span></div>
