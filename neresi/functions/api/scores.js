@@ -1,3 +1,4 @@
+import PHOTOS from "../../photos.json";
 // Burası Neresi? skor API'si (Cloudflare Pages Function + D1).
 // Puan sunucuda hesaplanır: istemci yalnızca tahminlerini gönderir.
 
@@ -6,19 +7,8 @@ const MAX_PER_ROUND = 1000;
 const NAME_RE = /^[\p{L}\p{N} ._-]{2,20}$/u;
 const BOUNDS = { latMin: 40.5, latMax: 41.6, lngMin: 28.2, lngMax: 29.8 };
 
-// Fotoğrafların gerçek konumları. İstemcideki listeyle aynı id'leri kullanır.
-const TRUTH = {
-  ayasofya:   { lat: 41.0086, lng: 28.9800 },
-  sultanahmet:{ lat: 41.0054, lng: 28.9768 },
-  hipodrom:   { lat: 41.0057, lng: 28.9754 },
-  babiali:    { lat: 41.0125, lng: 28.9735 },
-  eyup:       { lat: 41.0465, lng: 28.9345 },
-  yemis:      { lat: 41.0172, lng: 28.9715 },
-  galata:     { lat: 41.0212, lng: 28.9737 },
-  zeyrek:     { lat: 41.0197, lng: 28.9575 },
-  uskudar:    { lat: 41.0060, lng: 29.0170 },
-  hamidiye:   { lat: 41.0493, lng: 29.0112 }
-};
+// Fotoğrafların gerçek konumları photos.json dosyasından gelir (istemciyle aynı dosya).
+const TRUTH = Object.fromEntries(PHOTOS.map((p) => [p.id, { lat: p.lat, lng: p.lng }]));
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",

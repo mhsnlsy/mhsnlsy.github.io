@@ -20,7 +20,8 @@ header h1{font-size:1.05rem;margin:0;letter-spacing:.04em}
 .hud b{color:var(--ink)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr}
 .photo-pane{position:relative;background:#0c0a07;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
-.photo-pane img{max-width:100%;max-height:100%;object-fit:contain;filter:sepia(.25) contrast(1.02)}
+#frame{position:relative;overflow:hidden;width:100%;height:100%}
+.photo-pane img{position:absolute;left:0;top:0;display:block;filter:sepia(.25) contrast(1.02)}
 .map-pane{position:relative;min-height:0}
 #map{position:absolute;inset:0;background:#d8d3c8}
 .bar{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:none}
@@ -81,7 +82,7 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
 
 <main>
   <section class="photo-pane" aria-label="Fotoğraf">
-    <img id="photo" alt="Eski bir İstanbul fotoğrafı. Nerede çekildiğini haritada işaretle.">
+    <div id="frame"><img id="photo" alt="Eski bir İstanbul fotoğrafı. Nerede çekildiğini haritada işaretle."></div>
   </section>
   <section class="map-pane" aria-label="Harita">
     <div id="map"></div>
@@ -138,42 +139,10 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
 "use strict";
 
 var ROUNDS = 8;
-var CREDIT = "Abdullah Frères, yak. 1880, ABD Kongre Kütüphanesi, kamu malı";
-var C = "https://upload.wikimedia.org/wikipedia/commons/";
 
-/* Konumlar yaklaşıktır; fotoğrafın çekildiği alanı gösterir. */
-var PHOTOS = [
-  {id:"ayasofya", name:"Ayasofya", lat:41.0086, lng:28.9800, year:"1880",
-   img:C+"8/8b/St._Sophie_-_Abdullah_Fr%C3%A8res._LCCN2003677065.jpg", page:67417614,
-   story:"Ayasofya'nın kubbesi 6. yüzyılda, İmparator Iustinianos döneminde tamamlandı. Fotoğrafın çekildiği yıllarda yapı yüzyıllardır cami olarak kullanılıyordu ve çevresi bugünkünden çok daha sıkışık bir yerleşimdi."},
-  {id:"sultanahmet", name:"Sultanahmet Camii", lat:41.0054, lng:28.9768, year:"1880",
-   img:C+"e/e1/Mosque%C3%A9_du_Sultan_Ahmed_-_Abdullah_Fr%C3%A8res._LCCN2003677072.jpg", page:67417673,
-   story:"Sultanahmet Camii 1609 ile 1616 arasında inşa edildi. Altı minaresiyle İstanbul silüetinin en tanınmış yapılarından biri."},
-  {id:"hipodrom", name:"Hipodrom", lat:41.0057, lng:28.9754, year:"1880",
-   img:C+"5/5e/Ob%C3%A9lisques_de_l%27Hippodrome_-_Abdullah_Fr%C3%A8res._LCCN2003677078.jpg", page:67417753,
-   story:"Bizans'ın at yarışı alanı Hipodrom, bugün Sultanahmet Meydanı. Dikilitaş, Mısır'dan getirilip 4. yüzyılın sonlarında buraya dikilen bir antik anıttır."},
-  {id:"babiali", name:"Bâb-ı Âli", lat:41.0125, lng:28.9735, year:"1880",
-   img:C+"b/b8/La_Sublime_Porte_-_Abdullah_Fr%C3%A8res._LCCN2003677071.jpg", page:67417663,
-   story:"Batı dillerinde \"Sublime Porte\" denen Bâb-ı Âli, Osmanlı hükûmetinin merkeziydi ve devleti ifade eden bir ad hâline gelmişti. Kapı, Cağaloğlu yönünde, Sultanahmet'in hemen kuzeyindeydi."},
-  {id:"eyup", name:"Eyüp'ten Haliç", lat:41.0465, lng:28.9345, year:"1880",
-   img:C+"2/26/Vue_de_la_Corne_d%27Or_prise_d%27Eyoub_-_Abdullah_Fr%C3%A8res._LCCN2003677077.jpg", page:67417748,
-   story:"Haliç'in ucuna doğru yükselen Eyüp, İstanbul'un en önemli ziyaret merkezlerinden biri. Fotoğraf, Haliç'e Eyüp yönünden bakıyor."},
-  {id:"yemis", name:"Yemiş İskelesi", lat:41.0172, lng:28.9715, year:"1880",
-   img:C+"b/ba/Y%C3%A9miche_Isk%C3%A9l%C3%A9_-_Abdullah_Fr%C3%A8res._LCCN2003677096.jpg", page:67418037,
-   story:"Yemiş İskelesi, Eminönü'nde Haliç kıyısında, meyve ve sebze getiren kayıkların yanaştığı yerdi. Adı, limanın ticaret hayatındaki rolünden gelir."},
-  {id:"galata", name:"Galata Köprüsü ve Galata", lat:41.0212, lng:28.9737, year:"1880-1893",
-   img:C+"b/b6/Bridge_and_Galata_Area%2C_Istanbul%2C_Turkey_by_Abdullah_Fr%C3%A8res%2C_ca._1880-1893_%28LOC%29.jpg", page:2216240,
-   story:"Fotoğrafın tarihini daraltan ipucu, Galata Kulesi'nin yanındaki Osmanlı Bankası binası. Bina 1892'de tamamlandı. Yani fotoğraf bu tarihten sonra çekilmiş."},
-  {id:"zeyrek", name:"Zeyrek Camii", lat:41.0197, lng:28.9575, year:"1880",
-   img:C+"f/f8/Mosqu%C3%A9e_de_Ze%C4%B1%CC%88reck_-_Abdullah_Fr%C3%A8res._LCCN2003677075.jpg", page:67417729,
-   story:"Zeyrek Camii, 12. yüzyılda Bizans'ın Pantokrator Manastırı olarak yapılmış bir kompleksin parçası. Haliç'e bakan bir tepede, Fatih'te yer alır."},
-  {id:"uskudar", name:"Üsküdar'da Türk mezarlığı", lat:41.0060, lng:29.0170, year:"1880",
-   img:C+"7/70/Cimetiere_Turc_%C3%A0_Scutari_-_Abdullah_Fr%C3%A8res._LCCN2003677079.jpg", page:67417759,
-   story:"Üsküdar (Scutari) tarafındaki büyük mezarlıklar, servi ağaçlarıyla seyyahların betimlemelerinde sık geçerdi. Bu görüntü o dönemin Anadolu yakası mezarlık kültürünü gösterir."},
-  {id:"hamidiye", name:"Yıldız Hamidiye Camii", lat:41.0493, lng:29.0112, year:"1880",
-   img:C+"9/94/The_Selamlik_%28Sultan%27s_procession_to_the_mosque%29_at_the_Hamidiye_Camii_%28mosque%29_on_Friday%29_-_Abdullah_Fr%C3%A8res_LCCN2003677085.jpg", page:67417845,
-   story:"Selamlık, padişahın cuma namazına çıkışını gösteren törendi. II. Abdülhamid döneminde tören Yıldız'daki Hamidiye Camii'nde yapılırdı ve yabancı konuklar da izlemeye gelirdi."}
-];
+/* Fotoğraflar photos.json dosyasından yüklenir. Konumlar yaklaşıktır. */
+var PHOTOS = [];
+var DEFAULT_CROP = 0.12; /* alt yazıları gizlemek için kırpılan oran */
 
 var $ = function(id){return document.getElementById(id)};
 var map, guessMarker, trueMarker, line;
@@ -204,6 +173,7 @@ function clearLayers(){
 }
 
 function startGame(){
+  if(PHOTOS.length<ROUNDS){$("startBtn").textContent="Yükleniyor...";return}
   order=shuffle(PHOTOS).slice(0,ROUNDS);
   idx=0;total=0;results=[];saved=false;
   $("hudTotal").textContent=order.length;
@@ -224,6 +194,8 @@ function loadRound(){
   var p=order[idx];
   var img=$("photo");
   img.onerror=function(){$("hint").textContent="Fotoğraf yüklenemedi. Sayfayı yenile."};
+  img.onload=function(){fitPhoto()};
+  img.style.visibility="hidden";
   img.src=p.img;
   setTimeout(function(){map.invalidateSize()},50);
 }
@@ -256,9 +228,9 @@ function confirmGuess(){
   $("cKm").textContent=d<1?Math.round(d*1000)+" metre uzaklıkta":d.toFixed(1).replace(".",",")+" km uzaklıkta";
   $("cStory").textContent=p.story;
   $("cCredit").innerHTML="";
-  var t=document.createTextNode(CREDIT+". ");
+  var t=document.createTextNode((p.credit||"Wikimedia Commons")+". ");
   var a=document.createElement("a");
-  a.href="https://commons.wikimedia.org/wiki/Special:Redirect/page/"+p.page;
+  a.href=p.src;
   a.target="_blank";a.rel="noopener noreferrer";a.textContent="Wikimedia Commons sayfası";
   $("cCredit").appendChild(t);$("cCredit").appendChild(a);
   $("nextBtn").textContent=(idx+1<order.length)?"Sonraki":"Sonucu gör";
@@ -393,6 +365,24 @@ $("boardBtn").onclick=function(){openBoard("today",null)};
 $("introBoardBtn").onclick=function(){openBoard("today",null)};
 $("saveBtn").onclick=saveScore;
 
+
+function cropOf(p){return typeof p.crop==="number"?p.crop:DEFAULT_CROP}
+function fitPhoto(){
+  var img=$("photo"),pane=img.parentNode.parentNode,p=order[idx];
+  if(!p||!img.naturalWidth)return;
+  var fr=$("frame"),pw=pane.clientWidth,ph=pane.clientHeight;
+  var c=cropOf(p),ar=img.naturalWidth/(img.naturalHeight*(1-c));
+  var w=Math.min(pw,ph*ar),h=w/ar;
+  fr.style.width=w+"px";fr.style.height=h+"px";
+  fr.style.left=((pw-w)/2)+"px";fr.style.top=((ph-h)/2)+"px";fr.style.position="absolute";
+  img.style.width=w+"px";img.style.height="auto";
+  img.style.visibility="visible";
+}
+window.addEventListener("resize",fitPhoto);
+fetch("photos.json").then(function(r){return r.json()}).then(function(a){
+  PHOTOS=a;
+  $("startBtn").textContent="Başla";
+}).catch(function(){$("startBtn").textContent="Fotoğraflar yüklenemedi, sayfayı yenile"});
 $("startBtn").onclick=startGame;
 $("guessBtn").onclick=confirmGuess;
 $("nextBtn").onclick=next;
