@@ -49,6 +49,23 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
 .pin-true,.pin-guess{width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
 .pin-true{background:var(--good)}
 .pin-guess{background:var(--bad)}
+.small{padding:6px 12px;font-size:.8rem}
+.board{position:fixed;inset:0;z-index:3000;background:rgba(14,11,8,.97);display:none;overflow:auto;padding:22px}
+.board.show{display:block}
+.board .inner{max-width:520px;margin:0 auto}
+.board h2{margin:.2em 0 .6em;font-size:1.5rem}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs .tab.on{background:var(--accent);color:#1a1409;border-color:var(--accent)}
+#boardList{list-style:none;margin:0;padding:0}
+#boardList li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);font-family:system-ui,sans-serif}
+#boardList li.me{background:rgba(217,164,65,.18);border-radius:6px}
+#boardList .rk{color:var(--muted)}
+#boardList .sc{font-weight:700;color:var(--accent)}
+.nameform{display:flex;gap:8px;margin:14px 0 4px}
+.nameform input{flex:1;min-width:0;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:1rem system-ui,sans-serif}
+.nameform input:focus{outline:2px solid var(--accent)}
+#saveMsg{min-height:1.4em;margin:4px 0 0;font:.85rem system-ui,sans-serif;color:var(--muted)}
+#saveMsg.err{color:var(--bad)}
 @media (max-width:760px){
   main{grid-template-columns:1fr;grid-template-rows:42% 58%}
   .card{padding:16px}
@@ -59,7 +76,7 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
 <body>
 <header>
   <h1>BURASI NERESİ? <span style="color:var(--muted);font-weight:400">· eski İstanbul</span></h1>
-  <div class="hud"><span>Tur <b id="hudRound">0</b>/<b id="hudTotal">0</b></span><span>Puan <b id="hudScore">0</b></span></div>
+  <div class="hud"><span>Tur <b id="hudRound">0</b>/<b id="hudTotal">0</b></span><span>Puan <b id="hudScore">0</b></span><button id="boardBtn" class="ghost small">Tablo</button></div>
 </header>
 
 <main>
@@ -79,6 +96,14 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
         <div class="score"><span class="pts" id="cPts"></span><span class="km" id="cKm"></span></div>
         <p id="cStory"></p>
         <div class="credit" id="cCredit"></div>
+        <div id="nameBox" style="display:none">
+          <p style="margin:.4em 0 0">Skorunu tabloya kaydetmek için ismini yaz:</p>
+          <div class="nameform">
+            <input id="nameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="İsmin (2-20 karakter)" aria-label="İsim">
+            <button id="saveBtn">Kaydet</button>
+          </div>
+          <p id="saveMsg" role="status"></p>
+        </div>
         <div class="row"><button id="nextBtn">Sonraki</button></div>
       </div>
     </div>
@@ -90,7 +115,20 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
     <h2>Burası Neresi?</h2>
     <p>1880 dolaylarında çekilmiş İstanbul fotoğraflarını göreceksin. Her birinin nerede çekildiğini haritada işaretle. Ne kadar yaklaşırsan o kadar çok puan alırsın.</p>
     <p style="font-size:.85rem">Fotoğraflar Abdullah Frères stüdyosuna aittir. ABD Kongre Kütüphanesi koleksiyonundan, Wikimedia Commons üzerinden, kamu malı olarak kullanılmaktadır.</p>
-    <div class="row" style="justify-content:center"><button id="startBtn">Başla</button></div>
+    <div class="row" style="justify-content:center"><button id="startBtn">Başla</button><button id="introBoardBtn" class="ghost">Skor tablosu</button></div>
+  </div>
+</div>
+
+<div class="board" id="board" role="dialog" aria-label="Skor tablosu">
+  <div class="inner">
+    <h2>Skor Tablosu</h2>
+    <div class="tabs">
+      <button class="ghost tab on" data-p="today">Bugün</button>
+      <button class="ghost tab" data-p="all">Tüm zamanlar</button>
+    </div>
+    <ol id="boardList"></ol>
+    <p class="meta" id="boardMsg" style="color:var(--muted);font:.85rem system-ui,sans-serif"></p>
+    <div class="row"><button id="boardClose" class="ghost">Kapat</button></div>
   </div>
 </div>
 
@@ -105,41 +143,41 @@ var C = "https://upload.wikimedia.org/wikipedia/commons/";
 
 /* Konumlar yaklaşıktır; fotoğrafın çekildiği alanı gösterir. */
 var PHOTOS = [
-  {name:"Ayasofya", lat:41.0086, lng:28.9800, year:"1880",
+  {id:"ayasofya", name:"Ayasofya", lat:41.0086, lng:28.9800, year:"1880",
    img:C+"8/8b/St._Sophie_-_Abdullah_Fr%C3%A8res._LCCN2003677065.jpg", page:67417614,
    story:"Ayasofya'nın kubbesi 6. yüzyılda, İmparator Iustinianos döneminde tamamlandı. Fotoğrafın çekildiği yıllarda yapı yüzyıllardır cami olarak kullanılıyordu ve çevresi bugünkünden çok daha sıkışık bir yerleşimdi."},
-  {name:"Sultanahmet Camii", lat:41.0054, lng:28.9768, year:"1880",
+  {id:"sultanahmet", name:"Sultanahmet Camii", lat:41.0054, lng:28.9768, year:"1880",
    img:C+"e/e1/Mosque%C3%A9_du_Sultan_Ahmed_-_Abdullah_Fr%C3%A8res._LCCN2003677072.jpg", page:67417673,
    story:"Sultanahmet Camii 1609 ile 1616 arasında inşa edildi. Altı minaresiyle İstanbul silüetinin en tanınmış yapılarından biri."},
-  {name:"Hipodrom", lat:41.0057, lng:28.9754, year:"1880",
+  {id:"hipodrom", name:"Hipodrom", lat:41.0057, lng:28.9754, year:"1880",
    img:C+"5/5e/Ob%C3%A9lisques_de_l%27Hippodrome_-_Abdullah_Fr%C3%A8res._LCCN2003677078.jpg", page:67417753,
    story:"Bizans'ın at yarışı alanı Hipodrom, bugün Sultanahmet Meydanı. Dikilitaş, Mısır'dan getirilip 4. yüzyılın sonlarında buraya dikilen bir antik anıttır."},
-  {name:"Bâb-ı Âli", lat:41.0125, lng:28.9735, year:"1880",
+  {id:"babiali", name:"Bâb-ı Âli", lat:41.0125, lng:28.9735, year:"1880",
    img:C+"b/b8/La_Sublime_Porte_-_Abdullah_Fr%C3%A8res._LCCN2003677071.jpg", page:67417663,
    story:"Batı dillerinde \"Sublime Porte\" denen Bâb-ı Âli, Osmanlı hükûmetinin merkeziydi ve devleti ifade eden bir ad hâline gelmişti. Kapı, Cağaloğlu yönünde, Sultanahmet'in hemen kuzeyindeydi."},
-  {name:"Eyüp'ten Haliç", lat:41.0465, lng:28.9345, year:"1880",
+  {id:"eyup", name:"Eyüp'ten Haliç", lat:41.0465, lng:28.9345, year:"1880",
    img:C+"2/26/Vue_de_la_Corne_d%27Or_prise_d%27Eyoub_-_Abdullah_Fr%C3%A8res._LCCN2003677077.jpg", page:67417748,
    story:"Haliç'in ucuna doğru yükselen Eyüp, İstanbul'un en önemli ziyaret merkezlerinden biri. Fotoğraf, Haliç'e Eyüp yönünden bakıyor."},
-  {name:"Yemiş İskelesi", lat:41.0172, lng:28.9715, year:"1880",
+  {id:"yemis", name:"Yemiş İskelesi", lat:41.0172, lng:28.9715, year:"1880",
    img:C+"b/ba/Y%C3%A9miche_Isk%C3%A9l%C3%A9_-_Abdullah_Fr%C3%A8res._LCCN2003677096.jpg", page:67418037,
    story:"Yemiş İskelesi, Eminönü'nde Haliç kıyısında, meyve ve sebze getiren kayıkların yanaştığı yerdi. Adı, limanın ticaret hayatındaki rolünden gelir."},
-  {name:"Galata Köprüsü ve Galata", lat:41.0212, lng:28.9737, year:"1880-1893",
+  {id:"galata", name:"Galata Köprüsü ve Galata", lat:41.0212, lng:28.9737, year:"1880-1893",
    img:C+"b/b6/Bridge_and_Galata_Area%2C_Istanbul%2C_Turkey_by_Abdullah_Fr%C3%A8res%2C_ca._1880-1893_%28LOC%29.jpg", page:2216240,
    story:"Fotoğrafın tarihini daraltan ipucu, Galata Kulesi'nin yanındaki Osmanlı Bankası binası. Bina 1892'de tamamlandı. Yani fotoğraf bu tarihten sonra çekilmiş."},
-  {name:"Zeyrek Camii", lat:41.0197, lng:28.9575, year:"1880",
+  {id:"zeyrek", name:"Zeyrek Camii", lat:41.0197, lng:28.9575, year:"1880",
    img:C+"f/f8/Mosqu%C3%A9e_de_Ze%C4%B1%CC%88reck_-_Abdullah_Fr%C3%A8res._LCCN2003677075.jpg", page:67417729,
    story:"Zeyrek Camii, 12. yüzyılda Bizans'ın Pantokrator Manastırı olarak yapılmış bir kompleksin parçası. Haliç'e bakan bir tepede, Fatih'te yer alır."},
-  {name:"Üsküdar'da Türk mezarlığı", lat:41.0060, lng:29.0170, year:"1880",
+  {id:"uskudar", name:"Üsküdar'da Türk mezarlığı", lat:41.0060, lng:29.0170, year:"1880",
    img:C+"7/70/Cimetiere_Turc_%C3%A0_Scutari_-_Abdullah_Fr%C3%A8res._LCCN2003677079.jpg", page:67417759,
    story:"Üsküdar (Scutari) tarafındaki büyük mezarlıklar, servi ağaçlarıyla seyyahların betimlemelerinde sık geçerdi. Bu görüntü o dönemin Anadolu yakası mezarlık kültürünü gösterir."},
-  {name:"Yıldız Hamidiye Camii", lat:41.0493, lng:29.0112, year:"1880",
+  {id:"hamidiye", name:"Yıldız Hamidiye Camii", lat:41.0493, lng:29.0112, year:"1880",
    img:C+"9/94/The_Selamlik_%28Sultan%27s_procession_to_the_mosque%29_at_the_Hamidiye_Camii_%28mosque%29_on_Friday%29_-_Abdullah_Fr%C3%A8res_LCCN2003677085.jpg", page:67417845,
    story:"Selamlık, padişahın cuma namazına çıkışını gösteren törendi. II. Abdülhamid döneminde tören Yıldız'daki Hamidiye Camii'nde yapılırdı ve yabancı konuklar da izlemeye gelirdi."}
 ];
 
 var $ = function(id){return document.getElementById(id)};
 var map, guessMarker, trueMarker, line;
-var order=[], idx=0, total=0, guess=null, locked=false;
+var order=[], idx=0, total=0, guess=null, locked=false, results=[], saved=false;
 
 var ISTANBUL = L.latLngBounds([40.80,28.50],[41.30,29.45]);
 map = L.map("map",{zoomControl:true,minZoom:10,maxBounds:ISTANBUL,maxBoundsViscosity:1}).setView([41.02,28.98],12);
@@ -167,7 +205,7 @@ function clearLayers(){
 
 function startGame(){
   order=shuffle(PHOTOS).slice(0,ROUNDS);
-  idx=0;total=0;
+  idx=0;total=0;results=[];saved=false;
   $("hudTotal").textContent=order.length;
   $("intro").hidden=true;
   loadRound();
@@ -177,6 +215,7 @@ function loadRound(){
   clearLayers();
   guess=null;locked=false;
   $("card").classList.remove("show");
+  $("nameBox").style.display="none";
   $("guessBtn").disabled=true;
   $("hint").textContent="Haritada fotoğrafın çekildiği yeri işaretle";
   $("hudRound").textContent=idx+1;
@@ -205,6 +244,7 @@ function confirmGuess(){
   var d=km({lat:guess.lat,lng:guess.lng},p);
   var pts=points(d);
   total+=pts;
+  results.push({id:p.id,lat:guess.lat,lng:guess.lng});
   $("hudScore").textContent=total;
   trueMarker=L.marker([p.lat,p.lng],{icon:dot("pin-true")}).addTo(map);
   line=L.polyline([[guess.lat,guess.lng],[p.lat,p.lng]],{color:"#d9a441",weight:3,dashArray:"6 6"}).addTo(map);
@@ -246,14 +286,121 @@ function next(){
   $("cCredit").textContent="";
   $("nextBtn").textContent="Yeniden oyna";
   $("nextBtn").onclick=function(){$("nextBtn").onclick=next;startGame()};
+  prepareSave();
   $("card").classList.add("show");
 }
+
+
+function getSavedName(){try{return localStorage.getItem("neresi_name")||""}catch(e){return ""}}
+function setSavedName(v){try{localStorage.setItem("neresi_name",v)}catch(e){}}
+
+function prepareSave(){
+  $("nameBox").style.display="block";
+  $("nameInput").value=getSavedName();
+  $("nameInput").disabled=false;
+  $("saveBtn").disabled=false;
+  $("saveMsg").textContent="";
+  $("saveMsg").className="";
+}
+
+function saveScore(){
+  if(saved)return;
+  var name=$("nameInput").value.replace(/\s+/g," ").trim();
+  if(name.length<2||name.length>20){
+    $("saveMsg").className="err";
+    $("saveMsg").textContent="İsim 2-20 karakter olmalı.";
+    return;
+  }
+  $("saveBtn").disabled=true;
+  $("saveMsg").className="";
+  $("saveMsg").textContent="Kaydediliyor...";
+  fetch("/api/scores",{
+    method:"POST",
+    headers:{"content-type":"application/json"},
+    body:JSON.stringify({name:name,guesses:results})
+  }).then(function(r){
+    return r.json().then(function(d){return {ok:r.ok,d:d}});
+  }).then(function(x){
+    if(!x.ok){
+      $("saveMsg").className="err";
+      $("saveMsg").textContent=x.d.error||"Kaydedilemedi.";
+      $("saveBtn").disabled=false;
+      return;
+    }
+    saved=true;
+    setSavedName(name);
+    $("nameInput").disabled=true;
+    $("saveMsg").textContent="Kaydedildi: "+x.d.score+" puan.";
+    openBoard("today",x.d.id);
+  }).catch(function(){
+    $("saveMsg").className="err";
+    $("saveMsg").textContent="Bağlantı hatası. Tekrar dene.";
+    $("saveBtn").disabled=false;
+  });
+}
+
+var boardPeriod="today", boardHighlight=null;
+
+function renderBoard(rows,max){
+  var ol=$("boardList");
+  ol.innerHTML="";
+  rows.forEach(function(r,i){
+    var li=document.createElement("li");
+    if(boardHighlight!==null&&r.id===boardHighlight)li.className="me";
+    var rk=document.createElement("span");rk.className="rk";rk.textContent=(i+1)+".";
+    var nm=document.createElement("span");nm.textContent=r.name;
+    var sc=document.createElement("span");sc.className="sc";sc.textContent=r.score;
+    li.appendChild(rk);li.appendChild(nm);li.appendChild(sc);
+    ol.appendChild(li);
+  });
+  $("boardMsg").textContent=rows.length?("En fazla "+max+" puan."):"Henüz kayıt yok. İlk sen ol.";
+}
+
+function loadBoard(){
+  $("boardMsg").textContent="Yükleniyor...";
+  $("boardList").innerHTML="";
+  var want=boardPeriod;
+  fetch("/api/scores?period="+want).then(function(r){
+    if(!r.ok)throw new Error("x");
+    return r.json();
+  }).then(function(d){
+    if(want!==boardPeriod)return;
+    renderBoard(d.scores,d.max);
+  }).catch(function(){
+    $("boardMsg").textContent="Tablo yüklenemedi.";
+  });
+}
+
+function setTab(p){
+  boardPeriod=p;
+  var tabs=document.querySelectorAll(".tab");
+  for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle("on",tabs[i].getAttribute("data-p")===p);
+  loadBoard();
+}
+
+function openBoard(period,highlightId){
+  boardHighlight=(typeof highlightId==="number")?highlightId:null;
+  $("board").classList.add("show");
+  setTab(period||"today");
+}
+
+var tabEls=document.querySelectorAll(".tab");
+for(var ti=0;ti<tabEls.length;ti++){
+  tabEls[ti].onclick=(function(el){return function(){setTab(el.getAttribute("data-p"))}})(tabEls[ti]);
+}
+$("boardClose").onclick=function(){$("board").classList.remove("show")};
+$("boardBtn").onclick=function(){openBoard("today",null)};
+$("introBoardBtn").onclick=function(){openBoard("today",null)};
+$("saveBtn").onclick=saveScore;
 
 $("startBtn").onclick=startGame;
 $("guessBtn").onclick=confirmGuess;
 $("nextBtn").onclick=next;
 document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("board").classList.contains("show")){$("board").classList.remove("show");return}
   if(e.key==="Enter"){
+    if($("board").classList.contains("show"))return;
+    if(document.activeElement===$("nameInput")){saveScore();return}
     if($("card").classList.contains("show"))$("nextBtn").click();
     else if(!$("guessBtn").disabled)confirmGuess();
   }
