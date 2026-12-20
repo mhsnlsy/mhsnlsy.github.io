@@ -1,40 +1,8 @@
-import PHOTOS from "../../photos.json";
 // Burası Neresi? skor API'si (Cloudflare Pages Function + D1).
-// Puan sunucuda hesaplanır: istemci yalnızca tahminlerini gönderir.
+// Puan tamamen sunucuda tutulur: oyun /api/start ile açılır, her tahmin /api/guess ile işlenir.
+import { ROUNDS, MAX_PER_ROUND, json, ipHashOf } from "../_lib/game.js";
 
-const ROUNDS = 8;
-const MAX_PER_ROUND = 1000;
 const NAME_RE = /^[\p{L}\p{N} ._-]{2,20}$/u;
-const BOUNDS = { latMin: 40.5, latMax: 41.6, lngMin: 28.2, lngMax: 29.8 };
-
-// Fotoğrafların gerçek konumları photos.json dosyasından gelir (istemciyle aynı dosya).
-const TRUTH = Object.fromEntries(PHOTOS.map((p) => [p.id, { lat: p.lat, lng: p.lng }]));
-
-const JSON_HEADERS = {
-  "content-type": "application/json; charset=utf-8",
-  "cache-control": "no-store"
-};
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
-}
-
-function haversineKm(a, b) {
-  const R = 6371, r = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
-  const x = Math.sin(dLat / 2) ** 2 +
-    Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(x));
-}
-
-function roundScore(distKm) {
-  return Math.round(MAX_PER_ROUND * Math.exp(-distKm / 1.5));
-}
-
-async function sha256Hex(text) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
 
 function startOfTodayTR(nowSec) {
   // Türkiye saati (UTC+3) gün başlangıcı, epoch saniye olarak.
@@ -78,46 +46,27 @@ export async function onRequestPost({ request, env }) {
   if (!name) {
     return json({ error: "İsim 2-20 karakter olmalı; harf, rakam, boşluk, nokta, tire ve alt çizgi kullanılabilir." }, 400);
   }
+  const gameId = body && body.game;
+  if (typeof gameId !== "string" || !/^[0-9a-f]{32}$/.test(gameId)) return json({ error: "Geçersiz oyun." }, 400);
 
-  const guesses = body && body.guesses;
-  if (!Array.isArray(guesses) || guesses.length !== ROUNDS) {
-    return json({ error: "Tahmin listesi geçersiz." }, 400);
-  }
+  const row = await env.DB.prepare("SELECT ids, guesses, submitted FROM games WHERE id = ?1").bind(gameId).first();
+  if (!row) return json({ error: "Oyun bulunamadı." }, 404);
+  const guesses = JSON.parse(row.guesses);
+  if (guesses.length !== ROUNDS || JSON.parse(row.ids).length !== ROUNDS) return json({ error: "Oyun henüz bitmedi." }, 409);
+  if (row.submitted) return json({ error: "Bu oyunun skoru zaten kaydedildi." }, 409);
+  const total = guesses.reduce((s, g) => s + g.points, 0);
 
-  const seen = new Set();
-  let total = 0;
-  for (const g of guesses) {
-    if (!g || typeof g.id !== "string" || !Object.hasOwn(TRUTH, g.id) || seen.has(g.id)) {
-      return json({ error: "Tahmin listesi geçersiz." }, 400);
-    }
-    seen.add(g.id);
-    const lat = Number(g.lat), lng = Number(g.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) ||
-        lat < BOUNDS.latMin || lat > BOUNDS.latMax ||
-        lng < BOUNDS.lngMin || lng > BOUNDS.lngMax) {
-      return json({ error: "Tahmin listesi geçersiz." }, 400);
-    }
-    total += roundScore(haversineKm({ lat, lng }, TRUTH[g.id]));
-  }
-
-  // Hız sınırı: aynı IP'den dakikada en fazla 5 kayıt.
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = (await sha256Hex("neresi:" + ip)).slice(0, 32);
+  const ipHash = await ipHashOf(request);
   const nowSec = Math.floor(Date.now() / 1000);
-  const recent = await env.DB.prepare(
-    "SELECT COUNT(*) AS n FROM scores WHERE ip_hash = ?1 AND created_at >= ?2"
-  ).bind(ipHash, nowSec - 60).first();
-  if (recent && recent.n >= 5) {
-    return json({ error: "Çok hızlı. Biraz bekleyip tekrar dene." }, 429);
-  }
-
+  // Önce oyunu "gönderildi" işaretle (çift kayıt engeli), sonra skoru yaz.
+  const mark = await env.DB.prepare("UPDATE games SET submitted = 1 WHERE id = ?1 AND submitted = 0").bind(gameId).run();
+  if (!mark.meta || mark.meta.changes !== 1) return json({ error: "Bu oyunun skoru zaten kaydedildi." }, 409);
   const res = await env.DB.prepare(
     "INSERT INTO scores (name, score, rounds, created_at, ip_hash) VALUES (?1, ?2, ?3, ?4, ?5)"
   ).bind(name, total, ROUNDS, nowSec, ipHash).run();
-
   return json({ ok: true, id: res.meta.last_row_id, name, score: total }, 201);
 }
 
-export async function onRequest({ request }) {
+export async function onRequest() {
   return json({ error: "Desteklenmeyen yöntem." }, 405);
 }

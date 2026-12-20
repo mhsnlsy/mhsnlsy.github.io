@@ -140,8 +140,6 @@ button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--lin
 
 var ROUNDS = 8;
 
-/* Fotoğraflar photos.json dosyasından yüklenir. Konumlar yaklaşıktır. */
-var PHOTOS = [];
 var DEFAULT_CROP = 0.12; /* alt yazıları gizlemek için kırpılan oran */
 
 var $ = function(id){return document.getElementById(id)};
@@ -172,13 +170,20 @@ function clearLayers(){
   guessMarker=trueMarker=line=null;
 }
 
+var gameId=null;
 function startGame(){
-  if(PHOTOS.length<ROUNDS){$("startBtn").textContent="Yükleniyor...";return}
-  order=shuffle(PHOTOS).slice(0,ROUNDS);
-  idx=0;total=0;results=[];saved=false;
-  $("hudTotal").textContent=order.length;
-  $("intro").hidden=true;
-  loadRound();
+  var btn=$("startBtn");btn.disabled=true;btn.textContent="Yükleniyor...";
+  fetch("/api/start",{method:"POST"}).then(function(r){
+    return r.json().then(function(d){return {ok:r.ok,d:d}});
+  }).then(function(x){
+    btn.disabled=false;btn.textContent="Başla";
+    if(!x.ok){alert(x.d.error||"Oyun başlatılamadı.");return}
+    gameId=x.d.game;order=x.d.photos;
+    idx=0;total=0;results=[];saved=false;
+    $("hudTotal").textContent=order.length;
+    $("intro").hidden=true;
+    loadRound();
+  }).catch(function(){btn.disabled=false;btn.textContent="Başla";alert("Bağlantı hatası. Tekrar dene.")});
 }
 
 function loadRound(){
@@ -212,29 +217,44 @@ map.on("click",function(e){
 function confirmGuess(){
   if(locked||!guess)return;
   locked=true;
-  var p=order[idx];
-  var d=km({lat:guess.lat,lng:guess.lng},p);
-  var pts=points(d);
-  total+=pts;
-  results.push({id:p.id,lat:guess.lat,lng:guess.lng});
-  $("hudScore").textContent=total;
-  trueMarker=L.marker([p.lat,p.lng],{icon:dot("pin-true")}).addTo(map);
-  line=L.polyline([[guess.lat,guess.lng],[p.lat,p.lng]],{color:"#d9a441",weight:3,dashArray:"6 6"}).addTo(map);
-  map.fitBounds(L.latLngBounds([guess,[p.lat,p.lng]]),{padding:[60,60],maxZoom:15});
+  $("guessBtn").disabled=true;
+  $("hint").textContent="Kontrol ediliyor...";
+  var g=guess;
+  fetch("/api/guess",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({game:gameId,round:idx,lat:g.lat,lng:g.lng})
+  }).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
+  .then(function(x){
+    if(!x.ok){
+      locked=false;$("guessBtn").disabled=false;
+      $("hint").textContent=x.d.error||"Tahmin gönderilemedi, tekrar dene.";
+      return;
+    }
+    showResult(g,x.d);
+  }).catch(function(){
+    locked=false;$("guessBtn").disabled=false;
+    $("hint").textContent="Bağlantı hatası, tekrar dene.";
+  });
+}
 
-  $("cMeta").textContent="Tur "+(idx+1)+" / "+order.length+" · "+p.year;
-  $("cTitle").textContent=p.name;
+function showResult(g,r){
+  var d=r.km,pts=r.points;
+  total=r.total;
+  $("hudScore").textContent=total;
+  trueMarker=L.marker([r.truth.lat,r.truth.lng],{icon:dot("pin-true")}).addTo(map);
+  line=L.polyline([[g.lat,g.lng],[r.truth.lat,r.truth.lng]],{color:"#d9a441",weight:3,dashArray:"6 6"}).addTo(map);
+  map.fitBounds(L.latLngBounds([g,[r.truth.lat,r.truth.lng]]),{padding:[60,60],maxZoom:15});
+  $("cMeta").textContent="Tur "+(idx+1)+" / "+order.length+" · "+r.year;
+  $("cTitle").textContent=r.name;
   $("cPts").textContent="+"+pts;
   $("cKm").textContent=d<1?Math.round(d*1000)+" metre uzaklıkta":d.toFixed(1).replace(".",",")+" km uzaklıkta";
-  $("cStory").textContent=p.story;
+  $("cStory").textContent=r.story;
   $("cCredit").innerHTML="";
-  var t=document.createTextNode((p.credit||"Wikimedia Commons")+". ");
+  var t=document.createTextNode((r.credit||"Wikimedia Commons")+". ");
   var a=document.createElement("a");
-  a.href=p.src;
+  a.href=r.src;
   a.target="_blank";a.rel="noopener noreferrer";a.textContent="Wikimedia Commons sayfası";
   $("cCredit").appendChild(t);$("cCredit").appendChild(a);
   $("nextBtn").textContent=(idx+1<order.length)?"Sonraki":"Sonucu gör";
-  $("guessBtn").disabled=true;
   setTimeout(function(){$("card").classList.add("show")},700);
 }
 
@@ -289,7 +309,7 @@ function saveScore(){
   fetch("/api/scores",{
     method:"POST",
     headers:{"content-type":"application/json"},
-    body:JSON.stringify({name:name,guesses:results})
+    body:JSON.stringify({name:name,game:gameId})
   }).then(function(r){
     return r.json().then(function(d){return {ok:r.ok,d:d}});
   }).then(function(x){
@@ -379,10 +399,6 @@ function fitPhoto(){
   img.style.visibility="visible";
 }
 window.addEventListener("resize",fitPhoto);
-fetch("photos.json").then(function(r){return r.json()}).then(function(a){
-  PHOTOS=a;
-  $("startBtn").textContent="Başla";
-}).catch(function(){$("startBtn").textContent="Fotoğraflar yüklenemedi, sayfayı yenile"});
 $("startBtn").onclick=startGame;
 $("guessBtn").onclick=confirmGuess;
 $("nextBtn").onclick=next;
