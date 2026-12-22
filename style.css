@@ -410,3 +410,156 @@ body {
     align-items: flex-start;
   }
 }
+
+
+/* Breakroom project cover */
+.card-breakroom {
+  --accent: #79a990;
+  --accent-bg: rgba(121, 169, 144, 0.2);
+  --accent-text: #b7e0c4;
+}
+
+.breakroom-media {
+  display: flex;
+  align-items: stretch;
+  background: #dbe8dc;
+}
+
+.breakroom-art {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  padding: 17px 20px 15px;
+  color: #183b31;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255,255,255,.7), transparent 32%),
+    linear-gradient(135deg, #dcebdd 0%, #b9d4c2 52%, #9abca8 100%);
+}
+
+.breakroom-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 195px;
+  height: 195px;
+  right: -46px;
+  bottom: -112px;
+  border: 1px solid rgba(24, 59, 49, .22);
+  border-radius: 50%;
+  box-shadow: 0 0 0 20px rgba(24, 59, 49, .035), 0 0 0 42px rgba(24, 59, 49, .025);
+}
+
+.breakroom-art-top,
+.breakroom-art-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.breakroom-edition {
+  opacity: .72;
+}
+
+.breakroom-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid rgba(24, 59, 49, .18);
+  border-radius: 999px;
+  background: rgba(255,255,255,.2);
+}
+
+.breakroom-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3b8b60;
+  box-shadow: 0 0 0 3px rgba(59,139,96,.13);
+}
+
+.breakroom-art-center {
+  position: relative;
+  z-index: 1;
+  margin-top: 3px;
+}
+
+.breakroom-overline {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  opacity: .7;
+}
+
+.breakroom-wordmark {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(34px, 4.4vw, 54px);
+  font-weight: 800;
+  letter-spacing: -.085em;
+  line-height: .78;
+}
+
+.breakroom-wordmark em {
+  font-style: normal;
+  color: #f8f8ed;
+  -webkit-text-stroke: 1px rgba(24,59,49,.16);
+}
+
+.breakroom-wordmark b {
+  color: #e18f5e;
+}
+
+.breakroom-art-bottom {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  font-size: 7px;
+  opacity: .74;
+}
+
+.breakroom-art-bottom span + span::before {
+  content: "·";
+  margin-right: 8px;
+  opacity: .7;
+}
+
+.breakroom-art-orbit {
+  position: absolute;
+  z-index: -1;
+  right: 25px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-12deg);
+  display: grid;
+  place-items: center;
+  width: 95px;
+  height: 95px;
+  border: 1px solid rgba(24,59,49,.16);
+  border-radius: 50%;
+  color: rgba(24,59,49,.1);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -.1em;
+}
+
+@media (max-width: 980px) {
+  .breakroom-wordmark {
+    font-size: clamp(38px, 6vw, 54px);
+  }
+}
+
+@media (max-width: 640px) {
+  .breakroom-wordmark {
+    font-size: clamp(46px, 12vw, 62px);
+  }
+}
