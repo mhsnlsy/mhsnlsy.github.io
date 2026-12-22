@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d13">
+<meta name="description" content="Explore the world's curiosity map: see which countries are discovering one another.">
+<meta property="og:title" content="Curiosity Map — A world full of questions">
+<meta property="og:description" content="An interactive map of directional curiosity between countries.">
+<title>Curiosity Map — A world full of questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080d13;--panel:#101923;--line:rgba(159,181,202,.13);--text:#eef4f6;--muted:#8b9aa7;--mint:#70d8bb;--amber:#e9b875;--mono:'DM Mono',monospace;--font:'Manrope',sans-serif}
+*{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 50% -25%,rgba(43,93,107,.2),transparent 60%),var(--bg);color:var(--text);font-family:var(--font)}
+a{color:inherit;text-decoration:none}.top{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1380px)/2));background:rgba(8,13,19,.8)}
+.brand{font-weight:800;letter-spacing:-.06em;font-size:17px}.brand b{color:var(--mint)}.brand small{font:9px var(--mono);color:var(--mint);border:1px solid #28564e;padding:4px 6px;border-radius:4px;margin-left:9px;letter-spacing:.1em}
+.top a:last-child{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:6px}
+main{max-width:1380px;margin:auto;padding:40px 24px 52px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:32px}
+.eyebrow,.kicker{font:9px var(--mono);letter-spacing:.16em;color:var(--mint)}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.02;letter-spacing:-.075em;margin:14px 0 12px}
+h1 em{font-style:normal;color:var(--mint)}.hero p{margin:0;max-width:500px;color:var(--muted);font-size:12px;line-height:1.8}
+.stats{display:flex;gap:24px;padding-bottom:5px}.stats div{display:flex;flex-direction:column;gap:5px}.stats strong{font-size:23px}.stats span{font:8px var(--mono);color:var(--muted)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-block:1px solid var(--line)}
+.filters{display:flex;gap:5px;flex-wrap:wrap}.filters button{background:transparent;color:var(--muted);border:1px solid transparent;padding:7px 10px;border-radius:5px;font-size:9px;font-weight:700;cursor:pointer}
+.filters button.active,.filters button:hover{color:var(--mint);background:rgba(112,216,187,.08);border-color:rgba(112,216,187,.2)}
+.search{width:180px;background:#101923;border:1px solid var(--line);border-radius:6px;padding:9px;color:var(--text);font:10px var(--font);outline:none}.search:focus{border-color:#4e9b88}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:13px;margin-top:13px}
+.panel{background:linear-gradient(145deg,rgba(16,25,35,.96),rgba(12,19,27,.96));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.maphead{height:64px;padding:12px 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.maphead .kicker{color:var(--muted)}
+.maphead h2{font-size:14px;margin:5px 0 0;letter-spacing:-.04em}
+.controls{display:flex;gap:5px}.controls button{width:30px;height:30px;border:1px solid var(--line);border-radius:5px;background:#111b24;color:var(--muted);cursor:pointer;font-size:15px}.controls button:hover{color:var(--mint);border-color:#4e9b88}
+.stage{height:520px;position:relative;background:radial-gradient(ellipse at 50% 48%,rgba(21,71,78,.22),transparent 65%),#0b121a}
+.stage:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;background-image:linear-gradient(rgba(119,164,171,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(119,164,171,.07) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(ellipse,black,transparent 75%)}
+svg{width:100%;height:100%;display:block;position:relative;z-index:1;cursor:grab;touch-action:none}svg:active{cursor:grabbing}
+.country{fill:#172630;stroke:#293c46;stroke-width:.55px;vector-effect:non-scaling-stroke;outline:none}.country.pilot{fill:#203c43;stroke:#37605f;cursor:pointer}.country.pilot:hover,.country.pilot:focus{fill:#32635e;stroke:var(--mint);stroke-width:1.2px}.country.selected{fill:#327467;stroke:#adf2d7;stroke-width:1.5px}.country.dim{opacity:.45}
+.arc{fill:none;stroke:var(--mint);stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(112,216,187,.35))}.arc.dash{stroke-dasharray:3 7;animation:flow 12s linear infinite}@keyframes flow{to{stroke-dashoffset:-80}}
+.dot-halo{fill:rgba(112,216,187,.16);stroke:rgba(112,216,187,.55)}.dot-core{fill:#a1f1d5;filter:drop-shadow(0 0 5px #70d8bb)}
+.legend{position:absolute;z-index:2;bottom:13px;left:14px;background:rgba(8,13,19,.8);border:1px solid var(--line);border-radius:5px;padding:8px 9px;color:var(--muted);font:8px var(--mono)}.legend i{display:inline-block;width:18px;border-top:1px dashed var(--mint);margin-right:6px}.legend b{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mint);margin:0 6px 0 12px}
+.attr{position:absolute;right:12px;bottom:15px;color:#647581;font:8px var(--mono)}.tooltip{display:none;position:absolute;z-index:4;pointer-events:none;background:#080d13;border:1px solid #366a60;padding:7px 9px;border-radius:5px;font-size:9px}
+.mapfoot{padding:10px 15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:8px}.hint{font:8px var(--mono);color:#687984}
+.profile{padding:17px 15px;display:flex;flex-direction:column;min-height:630px}.profiletop{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.demo{font:8px var(--mono);color:var(--amber);border:1px solid rgba(233,184,117,.25);background:rgba(233,184,117,.07);padding:4px 6px;border-radius:4px}
+.countryhead{display:flex;align-items:center;gap:10px;padding-bottom:17px;border-bottom:1px solid var(--line)}.flag{font-size:31px}.countryhead h2{font-size:20px;margin:0;letter-spacing:-.06em}.countryhead p{font-size:9px;color:var(--muted);margin:4px 0 0}.iso{margin-left:auto;color:var(--muted);font:9px var(--mono);border:1px solid var(--line);padding:4px 6px;border-radius:4px}
+.section{display:flex;justify-content:space-between;margin:17px 0 8px;color:#73828b;font:8px var(--mono);letter-spacing:.1em}.section small{color:#53636e}
+.routes{display:grid;gap:3px}.route{display:flex;align-items:center;gap:8px;min-height:25px}.rank{font:8px var(--mono);color:#566771;width:14px}.rflag{font-size:13px}.rname{font-size:9px;font-weight:700;color:#c5d0d5;flex:1}.rval{font:9px var(--mono);color:var(--mint)}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.catname{display:flex;justify-content:space-between;font-size:8px;color:#adbbc1;margin-bottom:5px}.catname b{font:8px var(--mono);color:#d0e5dc}.track{height:3px;background:#1e3039;border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:linear-gradient(90deg,#428f83,#88e0c2)}
+.explain{margin-top:auto;padding-top:13px;border-top:1px solid var(--line);font-size:8px;line-height:1.65;color:#71828c}.profilefoot{font-size:8px;line-height:1.5;color:#667984;margin-top:10px}
+.lower{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;margin-top:13px}.tile{padding:16px;min-height:180px}.tile h3{font-size:13px;margin:5px 0 0}.tilehead{display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)}.tilehead small{color:#53636e;font:8px var(--mono)}
+.trendrow{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;border-radius:4px;padding:6px 3px;cursor:pointer}.trendrow:hover{background:rgba(112,216,187,.06)}.trendrow span:nth-child(2){font-size:13px}.trendrow strong{font-size:9px;flex:1}.trendrow em{font:9px var(--mono);font-style:normal;color:var(--mint)}
+.question{font-size:14px;line-height:1.6;margin:18px 0;color:#e2ecea;max-width:300px}.mini-meta{font:7px var(--mono);color:#73878c;letter-spacing:.1em}
+.about{font-size:9px;line-height:1.8;color:var(--muted);margin:14px 0}.about a{color:var(--mint)}
+.notice{display:flex;gap:10px;margin-top:13px;padding:12px 14px;background:rgba(233,184,117,.035);border:1px solid rgba(233,184,117,.16);border-radius:7px;color:#8c999f;font-size:9px;line-height:1.7}.notice b{color:#d7c6a8}
+footer{max-width:1380px;margin:auto;padding:20px 24px 28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;color:#64737e;font:8px var(--mono);letter-spacing:.1em}
+@media(max-width:1000px){.workspace{grid-template-columns:minmax(0,1fr) 285px}.toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.lower{grid-template-columns:1fr 1fr}.lower .tile:last-child{grid-column:1/-1}}
+@media(max-width:760px){main{padding:30px 15px 40px}.top{padding:0 15px}.hero{display:block}.stats{margin-top:25px}.workspace{grid-template-columns:1fr}.profile{min-height:auto}.explain{margin-top:16px}.stage{height:400px}.lower{grid-template-columns:1fr}.lower .tile:last-child{grid-column:auto}footer{padding-inline:15px}.hint{display:none}}
+@media(max-width:480px){.stage{height:330px}.filters{flex-wrap:nowrap;overflow:auto;max-width:100%}.filters button{white-space:nowrap}.brand small{display:none}.hero h1{font-size:42px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./">◉ curiosity<b>map</b><small>FIELD TEST</small></a><a href="https://muhsinulusoy.dev/">Portfolio ↗</a></header>
+<main>
+<section class="hero"><div><div class="eyebrow">A WORLD FULL OF QUESTIONS</div><h1>See where the<br><em>world's curiosity</em> flows.</h1><p>A living map of the countries we want to understand — and the questions that bring us closer.</p></div><div class="stats"><div><strong id="country-count">15</strong><span>PILOT COUNTRIES</span></div><div><strong id="route-count">210</strong><span>DIRECTED ROUTES</span></div><div><strong>07</strong><span>CURIOSITY LENSES</span></div></div></section>
+<section class="toolbar"><div class="filters" id="filters"><button class="active" data-cat="all">All signals</button><button data-cat="culture">Culture</button><button data-cat="travel">Travel</button><button data-cat="food">Food</button><button data-cat="language">Language</button><button data-cat="dailyLife">Daily life</button><button data-cat="history">History</button><button data-cat="people">People</button></div><input id="search" class="search" placeholder="Find a pilot country…" aria-label="Find a pilot country"></section>
+<section class="workspace">
+<div class="panel"><div class="maphead"><div><div class="kicker">GLOBAL OVERVIEW · <span style="color:var(--mint)">●</span></div><h2>Curiosity network</h2></div><div class="controls"><button id="reset" title="Reset map" aria-label="Reset map">↺</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">−</button></div></div>
+<div class="stage" id="stage"><svg id="map" aria-label="Interactive world map. Select a highlighted country to explore its curiosity profile."></svg><div id="tooltip" class="tooltip"></div><div class="legend"><i></i>Direction of curiosity <b></b>Pilot country</div><div class="attr">NATURAL EARTH · 1:110m</div></div>
+<div class="mapfoot"><span id="selection">Türkiye selected · explore its connections</span><span class="hint">DRAG TO PAN · SCROLL TO ZOOM · SELECT A COUNTRY</span></div></div>
+<aside class="panel profile"><div class="profiletop"><span class="kicker">COUNTRY PROFILE</span><span class="demo">DEMO DATA</span></div><div id="profile"></div><div class="profilefoot">Preview index only. No live Google Trends data is connected yet.</div></aside>
+</section>
+<section class="lower">
+<article class="panel tile"><div class="tilehead"><div><div class="kicker">TRENDING DESTINATIONS</div><h3>On the world's mind</h3></div><small>01 / 03</small></div><div id="trending"></div></article>
+<article class="panel tile"><div class="tilehead"><div><div class="kicker">A QUESTION TO TRAVEL WITH</div><h3>Curiosity prompt</h3></div><small>02 / 03</small></div><p class="question">What is something completely ordinary in your country that might surprise someone elsewhere?</p><div class="mini-meta">DAILY DISCOVERY · ASK A LOCAL COMING NEXT</div></article>
+<article class="panel tile"><div class="tilehead"><div><div class="kicker">HOW TO READ THIS MAP</div><h3>Curiosity is directional.</h3></div><small>03 / 03</small></div><p class="about">Türkiye → Japan means people in Türkiye are showing interest in Japan. The reverse direction is measured separately. Search interest is not the same as population, opinion, or absolute search volume.<br><a href="https://trends.google.com/trends/" target="_blank" rel="noopener">About Google Trends ↗</a></p></article>
+</section>
+<div class="notice"><span>ⓘ</span><span><b>Prototype notice:</b> All route strengths and rankings are synthetic preview values made to demonstrate the interface. They are <b>not Google Trends measurements</b>. A real data connector will be added only after API access is granted and its data model is validated.</span></div>
+</main>
+<footer><span>© 2026 CURIOSITY MAP</span><span>BUILT TO MAKE THE WORLD A LITTLE CLOSER.</span><a href="https://muhsinulusoy.dev/">MUHSIN ULUSOY ↗</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(function(){
+'use strict';
+const countries=[
+{id:'792',code:'TR',name:'Türkiye',flag:'🇹🇷',region:'Europe & West Asia'},
+{id:'826',code:'GB',name:'United Kingdom',flag:'🇬🇧',region:'Northern Europe'},
+{id:'276',code:'DE',name:'Germany',flag:'🇩🇪',region:'Central Europe'},
+{id:'250',code:'FR',name:'France',flag:'🇫🇷',region:'Western Europe'},
+{id:'392',code:'JP',name:'Japan',flag:'🇯🇵',region:'East Asia'},
+{id:'410',code:'KR',name:'South Korea',flag:'🇰🇷',region:'East Asia'},
+{id:'356',code:'IN',name:'India',flag:'🇮🇳',region:'South Asia'},
+{id:'360',code:'ID',name:'Indonesia',flag:'🇮🇩',region:'Southeast Asia'},
+{id:'840',code:'US',name:'United States',flag:'🇺🇸',region:'North America'},
+{id:'484',code:'MX',name:'Mexico',flag:'🇲🇽',region:'North America'},
+{id:'076',code:'BR',name:'Brazil',flag:'🇧🇷',region:'South America'},
+{id:'818',code:'EG',name:'Egypt',flag:'🇪🇬',region:'North Africa'},
+{id:'566',code:'NG',name:'Nigeria',flag:'🇳🇬',region:'West Africa'},
+{id:'710',code:'ZA',name:'South Africa',flag:'🇿🇦',region:'Southern Africa'},
+{id:'036',code:'AU',name:'Australia',flag:'🇦🇺',region:'Oceania'}];
+const cats=['culture','travel','food','language','dailyLife','history','people'];
+const labels={culture:'Culture',travel:'Travel',food:'Food',language:'Language',dailyLife:'Daily life',history:'History',people:'People'};
+const $=s=>document.querySelector(s);let selected='792',category='all',features=[],featureMap=new Map(),projection,path,svg,root,worldLayer,arcLayer,dotLayer,zoom,width,height;
+function hash(a,b,c){let s=a.code+':'+b.code+':'+c,h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 24+((h>>>0)%73)}
+function val(a,b,c){if(c!=='all')return hash(a,b,c);return Math.round(cats.reduce((n,k)=>n+hash(a,b,k),0)/cats.length)}
+function links(){let out=[];countries.forEach(a=>countries.forEach(b=>{if(a.id!==b.id)out.push({a:a,b:b,v:val(a,b,category)})}));return out}
+function fid(f){return String(f.id).padStart(3,'0')}
+function arc(a,b){let p=projection(d3.geoCentroid(a)),q=projection(d3.geoCentroid(b));if(!p||!q)return '';let d=Math.hypot(q[0]-p[0],q[1]-p[1]),cx=(p[0]+q[0])/2,cy=(p[1]+q[1])/2-Math.min(85,Math.max(18,d*.16));return 'M'+p[0]+','+p[1]+' Q'+cx+','+cy+' '+q[0]+','+q[1]}
+function render(){
+if(!svg)return;worldLayer.selectAll('*').remove();arcLayer.selectAll('*').remove();dotLayer.selectAll('*').remove();
+let chosen=countries.find(c=>c.id===selected),all=links(),shown;
+if(chosen){let o=all.filter(x=>x.a.id===chosen.id).sort((a,b)=>b.v-a.v).slice(0,9),i=all.filter(x=>x.b.id===chosen.id).sort((a,b)=>b.v-a.v).slice(0,9),m=new Map();o.concat(i).forEach(x=>m.set(x.a.id+'-'+x.b.id,x));shown=[...m.values()]}else shown=all.sort((a,b)=>b.v-a.v).slice(0,24);
+worldLayer.selectAll('path').data(features).join('path').attr('class',f=>{let id=fid(f),pilot=countries.some(c=>c.id===id);return 'country'+(pilot?' pilot':'')+(id===selected?' selected':'')+(chosen&&!shown.some(x=>x.a.id===id||x.b.id===id)?' dim':'')}).attr('d',path).attr('tabindex',f=>countries.some(c=>c.id===fid(f))?0:-1).attr('role','button').on('pointerenter',(e,f)=>{let c=countries.find(x=>x.id===fid(f));$('#tooltip').style.display='block';$('#tooltip').textContent=c?c.flag+' '+c.name+' · pilot':((f.properties&&f.properties.name)||'Country');moveTip(e)}).on('pointermove',moveTip).on('pointerleave',()=>$('#tooltip').style.display='none').on('click',(e,f)=>choose(fid(f),f)).on('keydown',(e,f)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(fid(f),f)}});
+shown.forEach((x,i)=>{let a=featureMap.get(x.a.id),b=featureMap.get(x.b.id);if(!a||!b)return;arcLayer.append('path').attr('class','arc'+(i%3===0?' dash':'')).attr('d',arc(a,b)).attr('stroke-width',.7+x.v/100*2).attr('stroke-opacity',.28+x.v/100*.5).attr('marker-end','url(#tip)')});
+countries.forEach(c=>{let f=featureMap.get(c.id);if(!f)return;let p=projection(d3.geoCentroid(f)),g=dotLayer.append('g').attr('transform','translate('+p[0]+','+p[1]+')');g.append('circle').attr('class','dot-halo').attr('r',c.id===selected?10:7);g.append('circle').attr('class','dot-core').attr('r',c.id===selected?3.7:2.7)});
+$('#selection').textContent=chosen?chosen.name+' selected · explore its connections':'Country outside pilot · select a highlighted country';
+profile(chosen,all);trending(all);
+}
+function moveTip(e){let r=$('#stage').getBoundingClientRect(),t=$('#tooltip');t.style.left=Math.min(r.width-t.offsetWidth-8,Math.max(8,e.clientX-r.left+12))+'px';t.style.top=Math.min(r.height-t.offsetHeight-8,Math.max(8,e.clientY-r.top+12))+'px'}
+function choose(id,f){selected=countries.some(c=>c.id===id)?id:null;render();if(!selected){let n=(f.properties&&f.properties.name)||'This country';$('#profile').innerHTML='<div class="countryhead"><span class="flag">🌐</span><div><h2>'+n+'</h2><p>Not in the 15-country pilot</p></div></div><p class="about">This country is visible on the map, but it is not in the initial data pilot yet.</p>'}else focus(id)}
+function focus(id){let f=featureMap.get(id);if(!f)return;let p=projection(d3.geoCentroid(f)),s=1.5,t=d3.zoomIdentity.translate(width/2-p[0]*s,height/2-p[1]*s).scale(s);svg.transition().duration(500).call(zoom.transform,t)}
+function profile(c,all){if(!c){$('#profile').innerHTML='';return}
+let out=all.filter(x=>x.a.id===c.id).sort((a,b)=>b.v-a.v),inc=all.filter(x=>x.b.id===c.id).sort((a,b)=>b.v-a.v);
+function rows(arr){return arr.slice(0,5).map((x,i)=>{let o=x.a.id===c.id?x.b:x.a;return '<div class="route"><span class="rank">0'+(i+1)+'</span><span class="rflag">'+o.flag+'</span><span class="rname">'+o.name+'</span><span class="rval">'+x.v+'</span></div>'}).join('')}
+let scores=cats.map(k=>({k,v:Math.round(out.reduce((n,x)=>n+hash(x.a,x.b,k),0)/out.length)})).sort((a,b)=>b.v-a.v);
+let cat=scores.slice(0,4).map(x=>'<div><div class="catname"><span>'+labels[x.k]+'</span><b>'+x.v+'</b></div><div class="track"><i style="width:'+x.v+'%"></i></div></div>').join('');
+$('#profile').innerHTML='<div class="countryhead"><span class="flag">'+c.flag+'</span><div><h2>'+c.name+'</h2><p>'+c.region+'</p></div><span class="iso">'+c.code+'</span></div><div class="section"><span>LOOKING OUTWARD</span><small>TOP 5</small></div><div class="routes">'+rows(out)+'</div><div class="section"><span>ON THEIR RADAR</span><small>TOP 5</small></div><div class="routes">'+rows(inc)+'</div><div class="section"><span>CURIOSITY LENSES</span><small>PREVIEW INDEX</small></div><div class="cats">'+cat+'</div><div class="explain">Outbound = people here exploring elsewhere. Inbound = other countries exploring here.</div>'}
+function trending(all){let sums=new Map();all.forEach(x=>{let o=sums.get(x.b.id)||{c:x.b,n:0,t:0};o.n++;o.t+=x.v;sums.set(x.b.id,o)});let list=[...sums.values()].sort((a,b)=>b.t/b.n-a.t/a.n).slice(0,5);$('#trending').innerHTML=list.map((x,i)=>'<button class="trendrow" data-id="'+x.c.id+'"><span class="rank">0'+(i+1)+'</span><span>'+x.c.flag+'</span><strong>'+x.c.name+'</strong><em>'+Math.round(x.t/x.n)+' IDX</em></button>').join('');document.querySelectorAll('.trendrow').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.id;render();focus(selected)}))}
+function init(){
+if(!window.d3||!window.topojson)throw new Error('Map libraries failed to load');
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>{if(!r.ok)throw new Error('World geometry request failed');return r.json()}).then(world=>{
+features=topojson.feature(world,world.objects.countries).features;features.forEach(f=>featureMap.set(fid(f),f));
+svg=d3.select('#map');svg.append('defs').append('marker').attr('id','tip').attr('viewBox','0 0 10 10').attr('refX',8).attr('refY',5).attr('markerWidth',4).attr('markerHeight',4).attr('orient','auto').append('path').attr('d','M0 0 L10 5 L0 10z').attr('fill','#9af0d1');
+root=svg.append('g');worldLayer=root.append('g');arcLayer=root.append('g');dotLayer=root.append('g');
+zoom=d3.zoom().scaleExtent([1,5]).on('zoom',e=>root.attr('transform',e.transform));svg.call(zoom).on('dblclick.zoom',null);
+function draw(){let r=$('#stage').getBoundingClientRect();width=r.width;height=r.height;svg.attr('viewBox','0 0 '+width+' '+height);projection=d3.geoNaturalEarth1().fitExtent([[12,18],[width-12,height-18]],{type:'Sphere'});path=d3.geoPath(projection);render()}
+draw();new ResizeObserver(draw).observe($('#stage'));
+$('#filters').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.cat;$('#filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render()}));
+$('#reset').addEventListener('click',()=>svg.transition().call(zoom.transform,d3.zoomIdentity));$('#zin').addEventListener('click',()=>svg.transition().call(zoom.scaleBy,1.35));$('#zout').addEventListener('click',()=>svg.transition().call(zoom.scaleBy,.74));
+$('#search').addEventListener('keydown',e=>{if(e.key!=='Enter')return;let q=e.target.value.trim().toLocaleLowerCase(),c=countries.find(x=>x.name.toLocaleLowerCase().includes(q)||x.code.toLowerCase()===q);if(c){selected=c.id;render();focus(c.id)}else e.target.setCustomValidity('Try one of the 15 pilot countries.')});$('#search').addEventListener('input',e=>e.target.setCustomValidity(''));
+$('#country-count').textContent=countries.length;$('#route-count').textContent=countries.length*(countries.length-1);render();
+}).catch(e=>{$('#stage').insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;color:#efb6a6;font-size:12px;padding:24px;text-align:center">The map could not load. Check your connection and reload the page.<br>'+String(e.message||'')+'</div>')});
+}
+document.addEventListener('DOMContentLoaded',init);
+})();
+</script>
+</body>
+</html>
