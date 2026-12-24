@@ -42,23 +42,27 @@ header b{font:500 22px/1.4 SrcSerif,Georgia,serif;margin-right:auto}header a{tex
 .hero p{font-size:clamp(20px,1.6vw,24px);line-height:1.45;max-width:34ch;margin:22px 0 28px}
 .hero .btn{background:#fff;color:var(--ink)}.hero .btn:hover{background:#ffe3c4}
 /* flow */
-.intro{padding:var(--gap) var(--pad);max-width:1180px}
-.walk{padding:0 var(--pad);margin-bottom:var(--gap);display:grid;gap:26px clamp(28px,5vw,88px);align-items:end}
-.walk h2{margin-bottom:18px}.walk p{max-width:56ch}.walk p+p{margin-top:14px}
-.facts{color:var(--soft);font-size:18px;line-height:1.5}
-.walk .go{margin-top:20px}.go a{font-weight:600}
-.a{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.a .ph{aspect-ratio:1/1;max-height:86vh;width:100%}
-.b{padding:0}.b .ph{aspect-ratio:2.3/1;max-height:88vh;width:100%}.b .tx{padding:0 var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:10px clamp(28px,5vw,88px)}
-.c{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.c .ph{aspect-ratio:1.42/1;width:calc(100% + var(--pad))}
-.d{grid-template-columns:minmax(0,6fr) minmax(0,6fr);align-items:center}.d .ph{aspect-ratio:1.4/1}
-/* story */
-.story{background:#1b0f0b;color:#fbeee4;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-bottom:var(--gap)}
-.story .ph{min-height:100%}.story .tx{padding:clamp(48px,7vw,120px) var(--pad) clamp(48px,7vw,120px) clamp(28px,5vw,88px);align-self:center}
-.story .lead+.lead{margin-top:.8em}.story small{display:block;font-size:17px;margin-top:30px;color:#e2c4b1}
-.me{padding:0 var(--pad) var(--gap);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:26px clamp(28px,5vw,88px)}
-.me p{max-width:58ch}.me p+p{margin-top:16px}
+.me{padding:var(--gap) var(--pad) clamp(48px,6vw,90px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:32px clamp(28px,6vw,110px);align-items:end}
+.me ul{list-style:none;padding:0;font-size:18px;line-height:1.4}.me li{padding:11px 0;border-top:1px solid var(--line)}
+.pick{margin:0 var(--pad) var(--gap);border-bottom:1px solid var(--ink)}
+.pick a{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:17px 0;border-top:1px solid var(--ink);text-decoration:none}.pick b{font:400 clamp(23px,2.1vw,32px)/1.2 SrcSerif,Georgia,serif}.pick span{flex:none;color:var(--soft)}.pick a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.walk{margin-bottom:var(--gap);scroll-margin-top:0}
+.walk .tx>p{max-width:56ch}.walk h2{margin-bottom:18px}.walk h3{font:600 18px/1.3 SrcSans,system-ui,sans-serif;margin:26px 0 6px}
+.stops{padding:0;list-style:none;max-width:560px}.stops li{padding:8px 0;border-bottom:1px solid var(--line)}
+.facts{color:var(--soft);margin-top:16px}.go{margin-top:24px}
+.big{width:100%;aspect-ratio:2.2/1;max-height:88vh}
+.a,.b{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px) clamp(28px,5vw,88px)}
+.a .big,.b .big{grid-column:1/-1}.a .tx,.b .tx{padding-left:var(--pad)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,22px);padding-right:var(--pad)}.duo .ph{height:100%;min-height:420px}
+.b .side{height:100%;min-height:420px}.b .side img{object-position:60% 40%}
+.b{margin-bottom:0}.story{background:#1b0f0b;color:#fbeee4;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin:var(--gap) 0}
+.story .tx{padding:clamp(48px,7vw,120px) var(--pad) clamp(48px,7vw,120px) clamp(28px,5vw,88px);align-self:center}.story .lead+.lead{margin-top:.8em}
+.c{padding:0 var(--pad);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(24px,3.4vw,52px) clamp(12px,1.4vw,22px)}
+.c .l{grid-column:span 8;aspect-ratio:1.42/1}.c .r{grid-column:span 4;height:100%;min-height:0;position:relative}.c .r img{position:absolute}.c .tx{grid-column:span 6}.c h3{margin-top:0}
+.d{padding:0 var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px clamp(28px,5vw,88px);align-items:center}.d .ph{aspect-ratio:1.4/1}
+.know{padding:0 var(--pad) var(--gap)}.know dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(28px,5vw,88px);margin-top:34px}.know dt{font:400 26px/1.25 SrcSerif,Georgia,serif;margin-bottom:6px}.know dd{margin:0;max-width:52ch}
 .ask{background:#eef1f7;padding:var(--gap) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(28px,5vw,88px)}
-.ask .t p{margin-top:18px;max-width:42ch}
+.ask{scroll-margin-top:0}.ask .t p{margin-top:18px;max-width:42ch}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px;max-width:680px}form>*{grid-column:span 2}form>.h{grid-column:span 1}
 label{min-width:0;font-weight:600;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}label i{font-style:normal;font-weight:400;color:var(--soft)}
 input,select,textarea{font:400 19px/1.4 SrcSans,system-ui,sans-serif;color:var(--ink);background-color:#fff;border:1px solid #8d97ad;border-radius:3px;padding:12px 13px;width:100%;min-height:54px;-webkit-appearance:none;appearance:none}
@@ -67,11 +71,16 @@ textarea{min-height:120px;resize:vertical}
 .err{color:#a5230f;font-weight:600}.err:empty{display:none}
 .out{display:none;background:#fff;border-radius:3px;padding:20px;gap:14px}.out.show{display:grid}.out pre{font:inherit;white-space:pre-wrap}
 footer{background:var(--ink);color:#fff;padding:44px var(--pad) 52px;font-size:17px}footer p{max-width:100ch}footer p+p{margin-top:12px;color:#c3cbde}
+.bar{display:none}
 @media(max-width:860px){
- body{font-size:18px}.walk,.a,.c,.d,.story,.me,.ask,.b .tx{grid-template-columns:minmax(0,1fr)}
- .walk{padding:0;gap:24px}.walk .tx{padding:0 var(--pad)}.a .ph{aspect-ratio:1/1}.b .ph{aspect-ratio:1.35/1}.c .ph{width:100%;order:-1;aspect-ratio:1.2/1}.d .ph{aspect-ratio:1.2/1}
- .story .ph{aspect-ratio:1/1.1;min-height:0}.story .tx{padding-inline:var(--pad)}
+ body{font-size:18px}.me,.a,.b,.story,.d,.ask,.know dl{grid-template-columns:minmax(0,1fr)}
+ .big{aspect-ratio:1.3/1}.a .tx,.b .tx{padding:0 var(--pad)}.a .big img{object-position:45% 50%}
+ .duo{padding:0 var(--pad)}.duo .ph{aspect-ratio:3/4;min-height:0}.b .side{aspect-ratio:1.3/1;min-height:0}
+ .story .ph{aspect-ratio:1/1.05}.story .tx{padding-inline:var(--pad)}
+ .c{padding:0}.c .l{grid-column:1/-1;aspect-ratio:1.25/1}.c .r{display:none}.c .tx{grid-column:1/-1;padding:0 var(--pad)}.c .tx+.tx{margin-top:-4px}
+ .d{padding:0}.d .ph{aspect-ratio:1.2/1}.d .tx{padding:0 var(--pad)}
  .hero{min-height:min(100svh,820px)}.hero>img{object-position:37% 50%}
+ .bar.on{display:block;position:fixed;inset:auto 0 0;z-index:5;background:#fff;border-top:1px solid var(--line);padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom))}.bar .btn{display:block;text-align:center}
 }
 @media(max-width:480px){header b{width:100%}header{padding-top:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -79,23 +88,35 @@ footer{background:var(--ink);color:#fff;padding:44px var(--pad) 52px;font-size:1
 </head>
 <body>
 <div class="hero"><img src="p/hero.jpg" srcset="p/hero-960.jpg 960w, p/hero.jpg 1920w" sizes="100vw" alt="Süleymaniye Mosque and the Golden Horn at dusk" fetchpriority="high">
-<header><b>Muhsin Ulusoy</b><a href="#walks">Walks</a><a href="#about">About me</a><a href="#ask">Ask for a day</a></header>
+<header><b>Muhsin Ulusoy</b><a href="#about">About me</a><a href="#walks">Walks</a><a href="#ask">Ask for a day</a></header>
 <div class="in"><h1>See Istanbul with a guide who studies it</h1><p>Private walks in English through the old city and Topkapı Palace.</p><a class="btn" href="#ask">Ask for a day</a></div></div>
 <main>
-<section class="intro"><p class="lead">I am Muhsin, a licensed guide in Istanbul for ten years and a master’s student of its history. I like to show you one stone, one column or one tile, and then tell you why it is there.</p></section>
-<div id="walks">
-<section class="walk a"><div class="ph"><img loading="lazy" src="p/dome.jpg" srcset="p/dome-960.jpg 960w, p/dome.jpg 1920w" sizes="(max-width:860px) 100vw, 55vw" alt="Painted dome inside Topkapı Palace"></div>
-<div class="tx"><h2>Topkapı Palace, with the Harem</h2><p>Most visitors remember a crowd and a diamond. I want you to remember how the palace worked: who could pass each gate, how the Harem was organised, and why so few people ever saw the view at the end.</p><p class="facts">4 hours. Not on Tuesdays, when the palace is closed. There is a lot of walking and standing.</p><p class="go"><a href="#ask" data-w="Topkapı Palace, with the Harem">Ask about this walk</a></p></div></section>
-<section class="walk b"><div class="ph"><img loading="lazy" src="p/inside.jpg" srcset="p/inside-960.jpg 960w, p/inside.jpg 1920w" sizes="100vw" alt="Inside Hagia Sophia, seen from the upper gallery"></div>
-<div class="tx"><h2>Constantinople, above and below</h2><div><p>The Hippodrome, Hagia Sophia and the Basilica Cistern. We follow Emperor Justinian: the riot that nearly ended his rule, the church he built after it, and the water stored under your feet.</p><p class="facts">4 hours, good for a first morning. For Hagia Sophia, please cover shoulders and knees; women also need a headscarf.</p><p class="go"><a href="#ask" data-w="Constantinople, above and below">Ask about this walk</a></p></div></div></section>
-<section class="walk c"><div class="tx"><h2>The old city in one day</h2><p>The Hippodrome, Hagia Sophia, the Blue Mosque and the Basilica Cistern. After lunch we finish in the Grand Bazaar.</p><p class="facts">7 hours, with a lunch break. Not on Sundays, when the Grand Bazaar is closed. On Fridays we plan around the midday prayer.</p><p class="go"><a href="#ask" data-w="The old city in one day">Ask about this walk</a></p></div>
-<div class="ph"><img loading="lazy" src="p/mosque.jpg" srcset="p/mosque-960.jpg 960w, p/mosque.jpg 1920w" sizes="(max-width:860px) 100vw, 66vw" alt="Courtyard of the Blue Mosque at dusk"></div></section>
-</div>
+<section class="me" id="about"><p class="lead">I am Muhsin. Istanbul is my job and also my subject. I like to show you one stone, one column or one tile, and then tell you why it is there.</p>
+<ul><li>Licensed by the Ministry of Culture and Tourism since 2016</li><li>Master’s student in Istanbul Studies, Istanbul University</li><li>Degree in Tourism Guiding, Ege University</li><li>Private walks only, in English</li></ul></section>
+<nav class="pick" id="walks" aria-label="Walks"><a href="#topkapi"><b>Topkapı Palace, with the Harem</b><span>4 hours</span></a><a href="#constantinople"><b>Constantinople, above and below</b><span>4 hours</span></a><a href="#oldcity"><b>The old city in one day</b><span>7 hours</span></a><a href="#own"><b>Your own route</b><span>You decide</span></a></nav>
+<section class="walk a" id="topkapi">
+<div class="ph big"><img loading="lazy" src="p/baghdad.jpg" srcset="p/baghdad-960.jpg 960w, p/baghdad.jpg 1920w" sizes="100vw" alt="The Baghdad Pavilion at Topkapı Palace"></div>
+<div class="tx"><h2>Topkapı Palace, with the Harem</h2><p>Most visitors remember a crowd and a diamond. I want you to remember how the palace worked: who could pass each gate, how the Harem was organised, and why so few people ever saw the view at the end.</p>
+<h3>Where we stop</h3><ul class="stops"><li>The first two courtyards and the council hall</li><li>The Harem</li><li>The Treasury and the Sacred Relics</li><li>The garden pavilions above the Bosphorus</li><li>The palace kitchens</li><li>The clock collection</li></ul><p class="facts">4 hours. The palace is closed on Tuesdays.</p><p class="go"><a class="btn" href="#ask" data-w="Topkapı Palace, with the Harem">Ask about this walk</a></p></div>
+<div class="duo"><div class="ph"><img loading="lazy" src="p/tiles.jpg" srcset="p/tiles-960.jpg 960w, p/tiles.jpg 1920w" sizes="(max-width:860px) 100vw, 28vw" alt="Tiled room with coloured glass windows at Topkapı Palace"></div><div class="ph"><img loading="lazy" src="p/dome.jpg" srcset="p/dome-960.jpg 960w, p/dome.jpg 1920w" sizes="(max-width:860px) 100vw, 28vw" alt="Painted dome inside Topkapı Palace"></div></div></section>
+<section class="walk b" id="constantinople">
+<div class="ph big"><img loading="lazy" src="p/inside.jpg" srcset="p/inside-960.jpg 960w, p/inside.jpg 1920w" sizes="100vw" alt="Inside Hagia Sophia, seen from the upper gallery"></div>
+<div class="tx"><h2>Constantinople, above and below</h2><p>We follow Emperor Justinian: the riot that nearly ended his rule, the church he built after it, and the water stored under your feet. A good first morning in the city.</p>
+<h3>Where we stop</h3><ul class="stops"><li>The Hippodrome</li><li>Hagia Sophia</li><li>The Basilica Cistern</li></ul><p class="facts">4 hours.</p><p class="go"><a class="btn" href="#ask" data-w="Constantinople, above and below">Ask about this walk</a></p></div>
+<div class="ph side"><img loading="lazy" src="p/sophia.jpg" srcset="p/sophia-960.jpg 960w, p/sophia.jpg 1920w" sizes="(max-width:860px) 100vw, 50vw" alt="Hagia Sophia from outside"></div></section>
 <section class="story"><div class="ph"><img loading="lazy" src="p/cistern.jpg" srcset="p/cistern-960.jpg 960w, p/cistern.jpg 1920w" sizes="(max-width:860px) 100vw, 42vw" alt="Columns reflected in the water of the Basilica Cistern"></div>
-<div class="tx"><p class="lead">In January 532, two rival chariot teams joined together against Emperor Justinian and shouted “Nika!”, “Win!”. The city burned for days, and so did its great church.</p><p class="lead">Less than six weeks later, Justinian began a new one. We call it Hagia Sophia.</p><p class="lead">One of the most famous buildings in the world started with a riot at a sports event.</p><small>A story from my walk in Sultanahmet</small></div></section>
-<section class="walk d"><div class="ph"><img loading="lazy" src="p/ferry.jpg" srcset="p/ferry-960.jpg 960w, p/ferry.jpg 1920w" sizes="(max-width:860px) 100vw, 48vw" alt="A city ferry at the Karaköy pier"></div>
-<div class="tx"><h2>Or your own route</h2><p>Tell me what you are curious about and how you like to walk. I will plan the day around it.</p><p class="facts">Entrance tickets, food and transport are not included in any walk.</p><p class="go"><a href="#ask" data-w="My own route">Ask about your route</a></p></div></section>
-<section class="me" id="about"><h2>About me</h2><div><p>I have been a tourist guide licensed by the Ministry of Culture and Tourism since 2016. I studied Tourism Guiding at Ege University, and I am now doing my master’s in Istanbul Studies at Istanbul University. So the city is my job and also my subject.</p><p>Your walk is private: only you and your group. Ask me anything on the way. If I do not know the answer, I will say so and look it up.</p><p>I also made <a href="https://topkapi.muhsinulusoy.dev/">an online 3D guide to Topkapı Palace</a>.</p></div></section>
+<div class="tx"><p class="lead">In January 532, two rival chariot teams joined together against Emperor Justinian and shouted “Nika!”, “Win!”. The city burned for days, and so did its great church.</p><p class="lead">Less than six weeks later, Justinian began a new one. We call it Hagia Sophia.</p><p class="lead">One of the most famous buildings in the world started with a riot at a sports event.</p></div></section>
+<section class="walk c" id="oldcity">
+<div class="ph l"><img loading="lazy" src="p/mosque.jpg" srcset="p/mosque-960.jpg 960w, p/mosque.jpg 1920w" sizes="(max-width:860px) 100vw, 64vw" alt="Courtyard of the Blue Mosque at dusk"></div><div class="ph r"><img loading="lazy" src="p/bazaar.jpg" srcset="p/bazaar-960.jpg 960w, p/bazaar.jpg 1920w" sizes="(max-width:860px) 100vw, 32vw" alt="A gate of the Grand Bazaar"></div>
+<div class="tx"><h2>The old city in one day</h2><p>The great sights around Sultanahmet in one day, without hurry, with a break for lunch in the middle.</p></div>
+<div class="tx"><h3>Where we stop</h3><ul class="stops"><li>The Hippodrome</li><li>Hagia Sophia</li><li>The Blue Mosque</li><li>The Basilica Cistern</li><li>The Grand Bazaar</li></ul><p class="facts">7 hours. The Grand Bazaar is closed on Sundays. On Fridays we plan around the midday prayer.</p><p class="go"><a class="btn" href="#ask" data-w="The old city in one day">Ask about this walk</a></p></div></section>
+<section class="walk d" id="own"><div class="ph"><img loading="lazy" src="p/ferry.jpg" srcset="p/ferry-960.jpg 960w, p/ferry.jpg 1920w" sizes="(max-width:860px) 100vw, 48vw" alt="A city ferry at the Karaköy pier"></div>
+<div class="tx"><h2>Your own route</h2><p>Tell me what you are curious about, how long you have and how you like to walk. I will plan the day around it.</p><p class="go"><a class="btn" href="#ask" data-w="My own route">Ask about your route</a></p></div></section>
+<section class="know"><h2>Before you come</h2><dl>
+<div><dt>What does it cost?</dt><dd>The price is for your group, not per person. It depends on the walk and the day, so I send it with my answer.</dd></div>
+<div><dt>What is not included?</dt><dd>Entrance tickets, food and drinks, and transport.</dd></div>
+<div><dt>What should I wear?</dt><dd>Comfortable shoes. For Hagia Sophia and the Blue Mosque, cover your shoulders and knees. Women also need a headscarf.</dd></div>
+<div><dt>Is there a lot of walking?</dt><dd>Yes, and standing too. Tell me if that is hard for someone in your group, and I will make the route shorter.</dd></div></dl></section>
 <section class="ask" id="ask"><div class="t"><h2>Ask for a day</h2><p>Tell me the day and how many you are. I will answer by email with the price for your group and whether I am free. Nothing is booked or paid here.</p><p>You can also write to <a href="mailto:info@muhsinulusoy.dev">info@muhsinulusoy.dev</a>.</p></div>
 <form novalidate>
 <label>Walk<select name="walk"><option>Topkapı Palace, with the Harem</option><option>Constantinople, above and below</option><option>The old city in one day</option><option>My own route</option></select></label>
@@ -107,19 +128,22 @@ footer{background:var(--ink);color:#fff;padding:44px var(--pad) 52px;font-size:1
 <div class="out" tabindex="-1"><p>Your email app should open with this message. Press send there. If it did not open, copy the message and send it to info@muhsinulusoy.dev.</p><pre></pre><div><button type="button" class="btn" id="cp">Copy the message</button></div></div>
 </form></section>
 </main>
+<div class="bar"><a class="btn" href="#ask">Ask for a day</a></div>
 <footer><p>Muhsin Ulusoy, licensed tourist guide, Istanbul. This page uses no cookies and stores nothing you write.</p>
-<p>Photos from Wikimedia Commons, some cropped on this page: <a href="https://commons.wikimedia.org/wiki/File:Cuerno_de_Oro,_Estambul,_Turqu%C3%ADa,_2024-09-28,_DD_141-143_HDR.jpg">Golden Horn</a>, <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Topkap%C4%B1,_Estambul,_Turqu%C3%ADa,_2024-09-30,_DD_90-92_HDR.jpg">Topkapı dome</a>, <a href="https://commons.wikimedia.org/wiki/File:Santa_Sof%C3%ADa,_Estambul,_Turqu%C3%ADa,_2024-09-30,_DD_01-03_HDR.jpg">Hagia Sophia</a> and <a href="https://commons.wikimedia.org/wiki/File:Cisterna_Bas%C3%ADlica,_Estambul,_Turqu%C3%ADa,_2024-09-28,_DD_58-60_HDR.jpg">Basilica Cistern</a> by Diego Delso, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg">Blue Mosque</a> by Benh Lieu Song, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Karak%C3%B6y_Mars_2013_02.jpg">Karaköy ferry</a> by Arild Vågen, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</p></footer>
+<p>Photos from Wikimedia Commons, some cropped on this page: <a href="https://commons.wikimedia.org/wiki/File:Cuerno_de_Oro,_Estambul,_Turqu%C3%ADa,_2024-09-28,_DD_141-143_HDR.jpg">Golden Horn</a>, <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Topkap%C4%B1,_Estambul,_Turqu%C3%ADa,_2024-09-30,_DD_90-92_HDR.jpg">Topkapı dome</a>, <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Topkap%C4%B1,_Estambul,_Turqu%C3%ADa,_2024-09-30,_DD_65.jpg">Baghdad Pavilion</a>, <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Topkap%C4%B1,_Estambul,_Turqu%C3%ADa,_2024-09-30,_DD_68-70_HDR.jpg">tiled room</a>, <a href="https://commons.wikimedia.org/wiki/File:Gran_Bazar,_Estambul,_Turqu%C3%ADa,_2024-09-29,_DD_04.jpg">Grand Bazaar</a>, <a href="https://commons.wikimedia.org/wiki/File:Santa_Sof%C3%ADa,_Estambul,_Turqu%C3%ADa,_2024-09-30,_DD_01-03_HDR.jpg">Hagia Sophia interior</a> and <a href="https://commons.wikimedia.org/wiki/File:Cisterna_Bas%C3%ADlica,_Estambul,_Turqu%C3%ADa,_2024-09-28,_DD_58-60_HDR.jpg">Basilica Cistern</a> by Diego Delso, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg">Blue Mosque</a> by Benh Lieu Song, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Karak%C3%B6y_Mars_2013_02.jpg">Karaköy ferry</a> and <a href="https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg">Hagia Sophia exterior</a> by Arild Vågen, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</p></footer>
 <script>
 (function(){
 var $=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))},f=$('form')[0];
-$('[data-w]').forEach(function(a){a.addEventListener('click',function(){f.walk.value=a.dataset.w})});
+$('[data-w]').forEach(function(a){a.addEventListener('click',function(){f.walk.value=a.dataset.w;err.textContent=closed()})});
 var ymd=function(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)};f.day.min=ymd(new Date(Date.now()+864e5));
+var closed=function(){var d=f.day.value;if(!d)return'';var w=new Date(d+'T12:00:00Z').getUTCDay(),i=f.walk.selectedIndex;return i===0&&w===2?'Topkapı Palace is closed on Tuesdays. Choose another day.':i===2&&w===0?'The Grand Bazaar is closed on Sundays. Choose another day.':''};
+[f.day,f.walk].forEach(function(e){e.addEventListener('change',function(){err.textContent=closed()})});
+if('IntersectionObserver'in window){var see={},bar=$('.bar')[0];['.hero','.ask'].forEach(function(q){new IntersectionObserver(function(x){see[q]=x[x.length-1].isIntersecting;bar.classList.toggle('on',!see['.hero']&&!see['.ask'])}).observe($(q)[0])})}
 var err=$('.err')[0],out=$('.out')[0],pre=$('pre')[0];
 f.addEventListener('submit',function(e){e.preventDefault();var d=f.day.value,n=+f.people.value,m='',at=null;
  if(!d||d<f.day.min){m='Choose a day from tomorrow on.';at=f.day}
- else{var w=new Date(d+'T12:00:00Z').getUTCDay();
-  if(f.walk.selectedIndex===0&&w===2){m='Topkapı Palace is closed on Tuesdays. Choose another day.';at=f.day}
-  else if(f.walk.selectedIndex===2&&w===0){m='The Grand Bazaar is closed on Sundays. Choose another day.';at=f.day}
+ else{
+  if(closed()){m=closed();at=f.day}
   else if(!(n>=1&&n<=60&&n%1===0)){m='Write how many people are coming.';at=f.people}
   else if(!f.elements.name.value.trim()){m='Write your name.';at=f.elements.name}}
  err.textContent=m;if(m){out.classList.remove('show');at.focus();return}
