@@ -70,6 +70,7 @@ label{min-width:0;font-weight:600;display:grid;grid-template-columns:minmax(0,1f
 input,select,textarea{font:400 19px/1.4 SrcSans,system-ui,sans-serif;color:var(--ink);background-color:#fff;border:1px solid #8d97ad;border-radius:3px;padding:12px 13px;width:100%;min-height:54px;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,#0000 50%,#17233f 50%),linear-gradient(-45deg,#0000 50%,#17233f 50%);background-size:7px 7px;background-repeat:no-repeat;background-position:right 23px center,right 16px center;padding-right:42px}
 textarea{min-height:120px;resize:vertical}
+.send{display:flex;flex-wrap:wrap;gap:12px}.btn.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.btn.alt:hover{background:#dfe6f2}
 .err{color:#a5230f;font-weight:600}.err:empty{display:none}
 .out{display:none;background:#fff;border-radius:3px;padding:20px;gap:14px}.out.show{display:grid}.out pre{font:inherit;white-space:pre-wrap}
 footer{background:var(--ink);color:#fff;padding:44px var(--pad) 52px;font-size:17px}footer p{max-width:100ch}footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between}
@@ -124,15 +125,15 @@ footer{background:var(--ink);color:#fff;padding:44px var(--pad) 52px;font-size:1
 <div><dt>What should I wear?</dt><dd>Comfortable shoes. For Hagia Sophia and the Blue Mosque, cover your shoulders and knees. Women also need a headscarf.</dd></div>
 <div><dt>Can we go inside Hagia Sophia?</dt><dd>Yes, but restoration is going on, so part of the inside is covered.</dd></div>
 <div><dt>Is there a lot of walking?</dt><dd>Yes, and standing too. Tell me if that is hard for someone in your group, and I will make the route shorter.</dd></div></dl></section>
-<section class="ask" id="ask"><div class="t"><h2>Ask for a day</h2><p>Tell me the day and how many you are. I will answer by email with the price for your group and whether I am free. Nothing is booked or paid here.</p><p>You can also write to me on <a href="https://wa.me/905357468236" target="_blank" rel="noopener">WhatsApp</a>, call <a href="tel:+905357468236" style="white-space:nowrap">+90 535 746 82 36</a>, or email <a href="mailto:info@muhsinulusoy.dev">info@muhsinulusoy.dev</a>.</p></div>
+<section class="ask" id="ask"><div class="t"><h2>Ask for a day</h2><p>Tell me the day and how many you are. I will answer with the price for your group and whether I am free. Nothing is booked or paid here.</p><p>You can also write to me on <a href="https://wa.me/905357468236" target="_blank" rel="noopener">WhatsApp</a>, call <a href="tel:+905357468236" style="white-space:nowrap">+90 535 746 82 36</a>, or email <a href="mailto:info@muhsinulusoy.dev">info@muhsinulusoy.dev</a>.</p></div>
 <form novalidate>
 <label>Walk<select name="walk"><option>Topkapı Palace, with the Harem</option><option>Constantinople, above and below</option><option>The old city in one day</option><option>My own route</option></select></label>
 <label class="h">Day<input type="date" name="day" required></label>
 <label class="h">People<input type="number" name="people" min="1" max="60" value="2" inputmode="numeric" required></label>
 <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
 <label><span>Anything I should know? <i>Optional</i></span><textarea name="note" maxlength="900" placeholder="What interests you, children, walking pace"></textarea></label>
-<p class="err" role="alert"></p><div><button class="btn">Write the email</button></div>
-<div class="out" tabindex="-1"><p>Your email app should open with this message. Press send there. If it did not open, copy the message and send it to info@muhsinulusoy.dev.</p><pre></pre><div><button type="button" class="btn" id="cp">Copy the message</button></div></div>
+<p class="err" role="alert"></p><div class="send"><button class="btn" value="mail">Write the email</button><button class="btn alt" value="wa">Send on WhatsApp</button></div>
+<div class="out" tabindex="-1"><p class="how"></p><pre></pre><div><button type="button" class="btn" id="cp">Copy the message</button></div></div>
 </form></section>
 </main>
 <div class="bar"><a class="btn" href="#ask">Ask for a day</a></div>
@@ -147,7 +148,7 @@ var closed=function(){var d=f.day.value;if(!d)return'';var w=new Date(d+'T12:00:
 if('IntersectionObserver'in window){var see={},bar=$('.bar')[0];['.hero','.ask'].forEach(function(q){new IntersectionObserver(function(x){see[q]=x[x.length-1].isIntersecting;bar.classList.toggle('on',!see['.hero']&&!see['.ask'])}).observe($(q)[0])})}
 var pickd={topkapi:0,constantinople:1,oldcity:2,own:3}[new URLSearchParams(location.search).get('walk')];if(pickd!==undefined)f.walk.selectedIndex=pickd;
 var err=$('.err')[0],out=$('.out')[0],pre=$('pre')[0];
-f.addEventListener('submit',function(e){e.preventDefault();var d=f.day.value,n=+f.people.value,m='',at=null;
+f.addEventListener('submit',function(e){e.preventDefault();var wa=!!e.submitter&&e.submitter.value==='wa',d=f.day.value,n=+f.people.value,m='',at=null;
  if(!d||d<f.day.min){m='Choose a day from tomorrow on.';at=f.day}
  else{
   if(closed()){m=closed();at=f.day}
@@ -156,7 +157,8 @@ f.addEventListener('submit',function(e){e.preventDefault();var d=f.day.value,n=+
  err.textContent=m;if(m){out.classList.remove('show');at.focus();return}
  var day=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T12:00:00Z')),note=f.note.value.trim();
  var t='Hello Muhsin,\n\nWalk: '+f.walk.value+'\nDay: '+day+'\nPeople: '+n+(note?'\n\n'+note:'')+'\n\n'+f.elements.name.value.trim();
- pre.textContent=t;out.classList.add('show');out.focus();
+ pre.textContent=t;$('.how')[0].textContent=wa?'WhatsApp should open with this message. Press send there. If it did not open, copy the message and send it to +90 535 746 82 36.':'Your email app should open with this message. Press send there. If it did not open, copy the message and send it to info@muhsinulusoy.dev.';$('#cp')[0].textContent='Copy the message';out.classList.add('show');out.focus();
+ if(wa){var link='https://wa.me/905357468236?text='+encodeURIComponent(t),win=window.open(link,'_blank');if(win)win.opener=null;else location.href=link;return}
  location.href='mailto:info@muhsinulusoy.dev?subject='+encodeURIComponent('Walk in Istanbul, '+day)+'&body='+encodeURIComponent(t.replace(/\n/g,'\r\n'))});
 $('#cp')[0].addEventListener('click',function(){var b=this,s=function(){var r=document.createRange();r.selectNodeContents(pre);var x=getSelection();x.removeAllRanges();x.addRange(r);b.textContent='Selected, now copy it'};if(navigator.clipboard)navigator.clipboard.writeText(pre.textContent).then(function(){b.textContent='Copied'},s);else s()});
 })();
