@@ -140,4 +140,11 @@ f.addEventListener('submit',function(e){e.preventDefault();var wa=!!e.submitter&
 $('#cp')[0].addEventListener('click',function(){var b=this,s=function(){var r=document.createRange();r.selectNodeContents(pre);var x=getSelection();x.removeAllRanges();x.addRange(r);b.textContent='Selected, now copy it'};if(navigator.clipboard)navigator.clipboard.writeText(pre.textContent).then(function(){b.textContent='Copied'},s);else s()});
 })();
 </script>
+<script>
+(function(){try{if(localStorage.getItem('me'))return}catch(e){}
+var s=function(k){try{var q=new URLSearchParams(location.search).get('from');navigator.sendBeacon('/e',JSON.stringify({k:k,p:location.pathname,r:document.referrer.slice(0,200),s:k==='view'&&q?q.toLowerCase():''}))}catch(e){}};
+s('view');
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]'),h=a?a.getAttribute('href'):'';if(/^https:\/\/wa\.me/.test(h))s('whatsapp');else if(/^tel:/.test(h))s('phone');else if(/^mailto:/.test(h))s('email')});
+document.addEventListener('submit',function(e){var r=document.querySelector('.err');if(r&&!r.textContent)s(e.submitter&&e.submitter.value==='wa'?'form-whatsapp':'form-email')})})();
+</script>
 </body></html>
