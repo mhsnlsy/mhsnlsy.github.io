@@ -27,7 +27,7 @@ const PL = {
 const DO = {
   suley: ["s", "Sinan’s great mosque, finished in 1557. Stay for the terrace: the Golden Horn is right below you.", "Closed to visitors at prayer times."],
   spice: ["s", "Walk through the market, then look for the small stairs up to Rüstem Paşa, a mosque covered in İznik tiles.", "The mosque closes to visitors at prayer times.", "Rüstem Paşa Camii"],
-  bridge: ["s", "Fishermen, ferries and the mosques turning dark against the sky. It costs nothing.", ""],
+  bridge: ["s", "Fishermen, ferries and the mosques turning dark against the sky. It costs nothing.", "", "Galata Köprüsü"],
   ferry: ["s", "Take the public ferry from Eminönü to Kadıköy and come back. It is the cheapest way to see the city from the water.", "", "Eminönü Kadıköy vapur iskelesi"],
   cistern: ["s", "A Byzantine water store with 336 columns, under the street.", ""],
   galata: ["s", "A Genoese tower from 1348 with a view on every side.", "The queue is usually longest at sunset."],
