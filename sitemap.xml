@@ -6,4 +6,20 @@
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://muhsinulusoy.dev/papyrio/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://muhsinulusoy.dev/papyrio/tr/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://muhsinulusoy.dev/papyrio/privacy/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://muhsinulusoy.dev/papyrio/tr/gizlilik/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
 </urlset>

@@ -1,0 +1,10 @@
+@font-face{font-family:Literata;src:url(/papyrio/fonts/literata.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:Literata;src:url(/papyrio/fonts/literata-b.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--paper:#F6EFE0;--card:#FCF8EE;--ink:#221C12;--soft:#5B4C33;--line:#DDD0B6;--gold:#7C6126}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--gold);text-underline-offset:3px}a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.w{width:min(1040px,calc(100% - 40px));margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font-size:15px}.top a{text-decoration:none;padding:10px 0}.brand{font:700 20px Literata,Georgia,serif;color:var(--ink)}
+.hero{display:flex;gap:28px;align-items:center;padding:36px 0 28px}.hero img{width:112px;height:112px;border-radius:25px;flex:none}
+h1{font:700 clamp(38px,8vw,64px)/1.05 Literata,Georgia,serif;margin:0 0 10px;letter-spacing:-.02em}h2{font:700 25px/1.25 Literata,Georgia,serif;margin:44px 0 10px}.lead{font-size:19px;color:var(--soft);margin:0;max-width:36em}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:8px 0 18px;scroll-snap-type:x proximity}.shots img{width:236px;height:auto;aspect-ratio:9/16;border-radius:16px;flex:none;scroll-snap-align:start}
+.t{max-width:44em}ul{padding-left:22px}li{margin:7px 0}.muted{color:var(--soft);font-size:15px}footer{border-top:1px solid var(--line);margin-top:56px;padding:22px 0 48px;font-size:15px;color:var(--soft);display:flex;gap:22px;flex-wrap:wrap}
+@media(max-width:560px){.hero{flex-direction:column;align-items:flex-start;gap:18px;padding-top:12px}}
